@@ -1,0 +1,86 @@
+name: voice
+
+# Makes the DEMO narration and the word clock the cuts are keyed to, on a machine
+# with a free offline voice (no ElevenLabs account, no API key). Commits the
+# results back so the render job can use them.
+#
+# This voice is a placeholder. SKILL.md is explicit that the real Short wants the
+# channel's own voice; replace voice.wav with the real read and re-run this
+# workflow (or `timing.py --words`) and every cut tightens by itself.
+
+on:
+  workflow_dispatch:
+    inputs:
+      short:
+        description: Short folder under shorts/ (hammock, high-heels, ...)
+        required: true
+        default: hammock
+      voice:
+        description: Piper voice id
+        required: false
+        default: en_US-hfc_female-medium
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voice-${{ inputs.short }}
+  cancel-in-progress: false
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install numpy piper-tts
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Cache the voice model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/piper
+          key: piper-${{ inputs.voice }}
+
+      - name: Word clock from the script text
+        run: |
+          set -euo pipefail
+          d="shorts/${{ inputs.short }}"
+          python scripts/timing.py "$d"
+          echo "--- the ladder check, before any voice exists ---"
+          python scripts/check_script.py "$d" || echo "(the checks above are the plan; fix FAILs in script.txt)"
+
+      - name: Demo narration
+        env:
+          PIPER_DATA: ${{ github.workspace }}/.piper-voices
+        run: python scripts/voice_free_tts.py "shorts/${{ inputs.short }}" --voice "${{ inputs.voice }}"
+
+      - name: Put the cuts on the measured read
+        run: |
+          set -euo pipefail
+          d="shorts/${{ inputs.short }}"
+          python scripts/timing.py "$d" --words "$d/words.json"
+          # the ladder and pacing rules, now against real timing
+          python scripts/check_script.py "$d" || true
+          ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$d/voice.wav"
+
+      - name: Commit
+        run: |
+          set -euo pipefail
+          d="shorts/${{ inputs.short }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f "$d/voice.wav" "$d/words.json" "$d/vo.txt" "$d/timing.json" "$d/timing.js"
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -m "Demo voice and word clock for ${{ inputs.short }}"
+          git push

@@ -1,0 +1,34 @@
+TITLE: High Heels Were Invented for Horseback Riders?! | LorrieEX
+FORMAT: Vertical 9:16 YouTube Short, about 49 seconds
+CAST: Lorrie plus adult women in clearly labeled historical reenactments. All on-screen people are attractive Asian women. Use the same Lorrie design in shorts/lorrie-character.md.
+
+00:00–00:04 | HOOK
+VISUAL: Lorrie steps into frame holding one high heel up beside a riding stirrup. Fast push-in; bold caption: “MADE FOR HORSEBACK RIDERS?”
+VO: Who invented high heels? The honest answer: nobody knows.
+
+00:04–00:12 | THE RIDING TOOL
+VISUAL: Museum-style reenactment, not archival footage: an adult Asian woman portraying a Persian cavalry rider places a heeled boot in a stirrup, then rises carefully in the saddle. Keep the action safe and non-violent; show a bow only as period context, never firing it. Caption: “PERSIA · AROUND THE 10TH CENTURY”.
+VO: Around the 10th century, Persian riders used heels to keep their feet in stirrups while standing to shoot.
+
+00:12–00:20 | STATUS TAKES OVER
+VISUAL: Match cut from the boot heel in the stirrup to a richly dressed adult Asian woman walking through a Persian court-inspired setting. Lorrie gestures to the heel; no text implies the rider invented the shoe alone. Caption: “PRACTICALITY → PRESTIGE”.
+VO: The riding gear became a status symbol: horses meant wealth, and heels came along for the ride.
+
+00:20–00:30 | EUROPEAN COURT
+VISUAL: A second adult Asian woman portrays Louis XIV in a clearly dramatized, lavish 17th-century French court tableau; focus on the red heel and courtly clothing. On-screen label: “LOUIS XIV · REENACTMENT”. Caption: “1670: HEELS RESERVED FOR NOBILITY”.
+VO: By the late 1600s, European nobles had adopted them. Louis the Fourteenth turned red heels into a court flex; a 1670 edict reserved heels for nobility.
+
+00:30–00:39 | FASHION FLIPS
+VISUAL: Lorrie spins a shoe display: broad, low men's shoes on one side; narrower, higher women's shoes on the other. Two adult Asian women model period silhouettes. Caption: “18TH CENTURY: STYLES DIVERGE”.
+VO: Then the fashion split. By the 18th century, men's shoes flattened while women's heels grew narrower and taller.
+
+00:39–00:49 | PAYOFF + CTA
+VISUAL: Back to Lorrie, modern streetwear; she puts the heel beside a riding boot. End card: “HORSEPOWER TO HIGH FASHION” / “FOLLOW LORRIEEX”.
+VO: So heels weren't born as women's fashion. They went from riding gear to royal status to style. Would you saddle up in them?
+
+EDIT NOTES
+- Keep narration lively, clear, and conversational; leave a breath between beats.
+- Burn in concise captions matching the quoted on-screen text. Keep them inside phone-safe margins.
+- Use quick but readable cuts; prioritize the heel, stirrup, and Lorrie's reactions.
+- All scenes are dramatized visualizations. Do not use fabricated archival footage or portray the reenactments as historical photographs.
+- Historical wording follows the cited museum sources in description.txt. The exact originator is unknown; do not claim a single person invented high heels.

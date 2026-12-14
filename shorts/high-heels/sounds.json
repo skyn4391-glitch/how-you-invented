@@ -1,0 +1,62 @@
+{
+ "cloth_flop": {
+  "id": 389417,
+  "mp3": "https://cdn.freesound.org/previews/389/389417_5103176-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -8,
+  "lic": "cc0",
+  "user": "RossBell",
+  "title": "Comforter Cloth Pass.wav"
+ },
+ "metal_clank": {
+  "id": 835174,
+  "mp3": "https://cdn.freesound.org/previews/835/835174_10594370-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -10,
+  "lic": "cc0",
+  "user": "Mihacappy",
+  "title": "wrench_impacts.wav"
+ },
+ "rope_creak": {
+  "id": 664929,
+  "mp3": "https://cdn.freesound.org/previews/664/664929_14100561-hq.mp3",
+  "where": "hit",
+  "len": 1.2,
+  "gain": -10,
+  "lic": "cc0",
+  "user": "vestibule-door",
+  "title": "rope leathery creaking.wav"
+ },
+ "rope_pull": {
+  "id": 337668,
+  "mp3": "https://cdn.freesound.org/previews/337/337668_2932059-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -9,
+  "lic": "cc0",
+  "user": "romeoplank",
+  "title": "String tightens and whips.wav"
+ },
+ "whoosh": {
+  "id": 683101,
+  "mp3": "https://cdn.freesound.org/previews/683/683101_6253486-hq.mp3",
+  "where": "hit",
+  "len": 1.2,
+  "gain": -11,
+  "lic": "cc0",
+  "user": "florianreichelt",
+  "title": "quick woosh"
+ },
+ "wood_knock": {
+  "id": 648998,
+  "mp3": "https://cdn.freesound.org/previews/648/648998_3571340-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -9,
+  "lic": "by",
+  "user": "AtoMediaDesign",
+  "title": "Wooden stick hits hollow wood"
+ }
+}

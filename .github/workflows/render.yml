@@ -1,0 +1,223 @@
+name: render
+
+# Renders a Short to a 9:16 MP4 on GitHub-hosted runners and attaches it to a release.
+#
+# The runners have no graphics card, so run.mjs draws every frame with the CPU
+# (10-60 s a frame). A 35-49 s Short at 30 fps is 1050-1470 frames, far past a
+# single job's 6-hour limit, so the film is split into shards: each job renders
+# its own frame range (run.mjs film <out.mp4> <f0> <f1>), the join job concatenates
+# them losslessly, lays the sound effects and muxes the narration.
+#
+# Start with `smoke: true` to render 12 frames and see the ms/frame line before
+# spending the runner minutes on a whole Short.
+
+on:
+  workflow_dispatch:
+    inputs:
+      short:
+        description: Short folder + page name under engine/ (hammock, high-heels, ...)
+        required: true
+        default: hammock
+      shards:
+        description: Parallel frame shards
+        required: false
+        default: '8'
+      fps:
+        description: Frames per second
+        required: false
+        default: '30'
+      smoke:
+        description: Only render ~12 frames, to time one frame
+        type: boolean
+        required: false
+        default: false
+      release_tag:
+        description: Release tag to attach the MP4 to
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-${{ inputs.short }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      ranges: ${{ steps.plan.outputs.ranges }}
+      duration: ${{ steps.plan.outputs.duration }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Engine dependencies
+        working-directory: engine
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npx --no-install playwright-core install --with-deps chromium
+
+      - name: Read the Short's duration and sound events
+        working-directory: engine
+        run: |
+          set -euo pipefail
+          test -f "${{ inputs.short }}.html" || { echo "no engine/${{ inputs.short }}.html"; exit 1; }
+          mkdir -p ../out
+          node run.mjs "${{ inputs.short }}.html" events ../out/events.json
+
+      - name: Split the frames into shards
+        id: plan
+        run: |
+          set -euo pipefail
+          python - "${{ inputs.shards }}" "${{ inputs.fps }}" "${{ inputs.smoke }}" <<'PY'
+          import json, os, sys
+          shards, fps, smoke = int(sys.argv[1]), float(sys.argv[2]), sys.argv[3] == 'true'
+          d = json.load(open('out/events.json'))
+          dur = float(d['dur'])
+          n = max(1, round(dur * fps))
+          if smoke:
+              n = min(n, 12); shards = 1
+          step = -(-n // shards)
+          ranges = [[i, min(n, i + step)] for i in range(0, n, step)]
+          ranges = json.dumps([[a, b] for a, b in ranges if a < b])
+          open(os.environ['GITHUB_OUTPUT'], 'a').write(f'ranges={ranges}\nduration={dur}\n')
+          print('duration', dur, 'frames', n, 'shards', len(json.loads(ranges)))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plan
+          path: out/events.json
+
+  film:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.shards) }}
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.ranges) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Engine and browser
+        working-directory: engine
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npx --no-install playwright-core install --with-deps chromium
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Render frames ${{ matrix.shard[0] }}-${{ matrix.shard[1] }}
+        working-directory: engine
+        env:
+          FPS: ${{ inputs.fps }}
+        run: |
+          set -euo pipefail
+          mkdir -p ../out
+          node run.mjs "${{ inputs.short }}.html" film "../out/shard-${{ matrix.shard[0] }}.mp4" \
+            "${{ matrix.shard[0] }}" "${{ matrix.shard[1] }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard[0] }}
+          path: out/shard-${{ matrix.shard[0] }}.mp4
+          if-no-files-found: error
+
+  join:
+    needs: [plan, film]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Tools
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install numpy
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          mkdir -p out shards
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: shards
+
+      - name: Concatenate the shards
+        run: |
+          set -euo pipefail
+          find shards -name 'shard-*.mp4' | sort -t- -k2 -n > list.txt
+          cat list.txt
+          sed 's#^#file #' list.txt > concat.txt
+          ffmpeg -y -v error -f concat -safe 0 -i concat.txt -c copy out/silent.mp4
+          ffprobe -v error -show_entries format=duration:stream=width,height,nb_frames -of default=nw=1 out/silent.mp4
+
+      - name: Sound effects
+        run: |
+          set -euo pipefail
+          d="shorts/${{ inputs.short }}"
+          cp -r shards/plan/events.json out/events.json
+          if [ -f "$d/sounds.json" ]; then
+            cd sfx
+            python mix.py fetch   --sounds "../$d/sounds.json"
+            python mix.py cut     --sounds "../$d/sounds.json"
+            if [ -f "../$d/voice.wav" ]; then
+              python mix.py final "../out/events.json" "../$d/voice.wav" "../out/mix.wav" --sounds "../$d/sounds.json"
+              echo "AUDIO=mix" >> "$GITHUB_ENV"
+            else
+              python mix.py mix "../out/events.json" "../out/mix.wav" --sounds "../$d/sounds.json"
+              echo "AUDIO=mix" >> "$GITHUB_ENV"
+            fi
+          else
+            echo "no $d/sounds.json: shipping silent, add the picks with scripts/sfx_hunt.py"
+            echo "AUDIO=none" >> "$GITHUB_ENV"
+          fi
+
+      - name: Mux
+        if: env.AUDIO == 'mix'
+        run: |
+          set -euo pipefail
+          name="${{ inputs.short }}"
+          [ -f "shorts/${{ inputs.short }}/voice.wav" ] || name="${{ inputs.short }}_rough"
+          ffmpeg -y -v error -i out/silent.mp4 -i out/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k \
+            -shortest "out/$name.mp4"
+          ffprobe -v error -show_entries format=duration:stream=codec_type,width,height -of default=nw=1 "out/$name.mp4"
+
+      - name: Name the silent cut
+        if: env.AUDIO != 'mix'
+        run: cp out/silent.mp4 "out/${{ inputs.short }}_rough.mp4"
+
+      - name: Publish
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="${{ inputs.release_tag }}"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "$tag" \
+            --notes "Rendered by .github/workflows/render.yml from shorts/${{ inputs.short }}."
+          for f in out/*.mp4; do gh release upload "$tag" "$f" --clobber; done
+          gh release view "$tag" --json assets --jq '.assets[].name'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: short
+          path: out/*.mp4
