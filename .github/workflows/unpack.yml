@@ -1,0 +1,72 @@
+name: unpack
+
+# Opens how-you-invented.zip (release v3) into this repository, once.
+# The working device has no shell, so the unzip happens here and the result
+# arrives by git pull. Runs a single time: the job is skipped as soon as
+# SKILL.md is present at the root, and a push made with GITHUB_TOKEN does
+# not start a new run anyway.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: unpack
+  cancel-in-progress: false
+
+jobs:
+  unpack:
+    if: ${{ ! hashFiles('SKILL.md') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download release v3
+        run: |
+          set -euo pipefail
+          url=https://github.com/tenaxtime/how-you-invented/releases/download/v3/how-you-invented.zip
+          curl -fL --retry 3 --retry-delay 5 -o skill.zip "$url"
+          ls -l skill.zip
+          echo "748c367945685eef4a35aa7741e9453064644d6bb1d8b7a0e61a98c3fc9c4d83  skill.zip" | sha256sum -c -
+
+      - name: List contents
+        run: unzip -l skill.zip
+
+      - name: Unpack and flatten
+        run: |
+          set -euo pipefail
+          unzip -q skill.zip -d _unpacked
+          top=$(find _unpacked -mindepth 1 -maxdepth 1 -type d | head -1)
+          test -n "$top"
+          test -f "$top/SKILL.md"
+          cp -a "$top/." .
+          rm -rf _unpacked skill.zip
+
+      - name: Check the tree is usable
+        run: |
+          set -euo pipefail
+          du -sh . engine/assets 2>/dev/null || true
+          for want in SKILL.md AGENTS.md objects.md engine scripts shorts; do
+            test -e "$want" || { echo "missing: $want"; exit 1; }
+          done
+          # GitHub refuses any single file of 100 MB or more.
+          big=$(find . -path ./.git -prune -o -type f -size +99M -print)
+          if [ -n "$big" ]; then
+            echo "too big for git:"
+            echo "$big"
+            exit 1
+          fi
+          echo "ok"
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Unpack How You Invented skill, release v3"
+          git push
