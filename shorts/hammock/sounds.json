@@ -1,0 +1,182 @@
+{
+ "body_fall": {
+  "id": 346695,
+  "mp3": "https://cdn.freesound.org/previews/346/346695_2104797-hq.mp3",
+  "where": "hit",
+  "len": 1.2,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "deleted_user_2104797",
+  "title": "Body fall_01.wav"
+ },
+ "can_drop": {
+  "id": 259553,
+  "mp3": "https://cdn.freesound.org/previews/259/259553_2316086-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "nicktermer",
+  "title": "small metal object fall "
+ },
+ "can_open": {
+  "id": 393878,
+  "mp3": "https://cdn.freesound.org/previews/393/393878_5121236-hq.mp3",
+  "where": "hit",
+  "len": 1.2,
+  "gain": -6,
+  "lic": "by",
+  "user": "InspectorJ",
+  "title": "Fizzy Drink Can, Opening, E.wav"
+ },
+ "chair_fold": {
+  "id": 146983,
+  "mp3": "https://cdn.freesound.org/previews/146/146983_2289019-hq.mp3",
+  "where": "hit",
+  "len": 1.2,
+  "gain": -6,
+  "lic": "by",
+  "user": "DWOBoyle",
+  "title": "Chair-Folding_Chair-Metal-Person-Sit-02.wav"
+ },
+ "chair_snap": {
+  "id": 657769,
+  "mp3": "https://cdn.freesound.org/previews/657/657769_11673893-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "Tom_Kaszuba",
+  "title": "Snapping clip sound."
+ },
+ "cloth_flop": {
+  "id": 389417,
+  "mp3": "https://cdn.freesound.org/previews/389/389417_5103176-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "RossBell",
+  "title": "Comforter Cloth Pass.wav"
+ },
+ "cloth_rip": {
+  "id": 449126,
+  "mp3": "https://cdn.freesound.org/previews/449/449126_8895476-hq.mp3",
+  "where": "hit",
+  "len": 1.2,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "HarpyHarpHarp",
+  "title": "Fabric Ripping"
+ },
+ "face_plant": {
+  "id": 584891,
+  "mp3": "https://cdn.freesound.org/previews/584/584891_13194852-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "KrystianPawlowski",
+  "title": "big log on dirt throwing.wav"
+ },
+ "metal_clank": {
+  "id": 835174,
+  "mp3": "https://cdn.freesound.org/previews/835/835174_10594370-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "Mihacappy",
+  "title": "wrench_impacts.wav"
+ },
+ "plank_drop": {
+  "id": 589866,
+  "mp3": "https://cdn.freesound.org/previews/589/589866_5672786-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "TheLittleCrow",
+  "title": "Wooden Planks Dropping on Concrete, Breaking Wood"
+ },
+ "ratchet": {
+  "id": 147018,
+  "mp3": "https://cdn.freesound.org/previews/147/147018_2188235-hq.mp3",
+  "where": "hit",
+  "len": 1.2,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "xxqmanxx",
+  "title": "Socket Wrench"
+ },
+ "rope_creak": {
+  "id": 664929,
+  "mp3": "https://cdn.freesound.org/previews/664/664929_14100561-hq.mp3",
+  "where": "hit",
+  "len": 1.2,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "vestibule-door",
+  "title": "rope leathery creaking.wav"
+ },
+ "rope_pull": {
+  "id": 337668,
+  "mp3": "https://cdn.freesound.org/previews/337/337668_2932059-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "romeoplank",
+  "title": "String tightens and whips.wav"
+ },
+ "slap": {
+  "id": 395375,
+  "mp3": "https://cdn.freesound.org/previews/395/395375_2937269-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "sergiovasquez",
+  "title": "Hands.wav"
+ },
+ "tree_crack": {
+  "id": 663304,
+  "mp3": "https://cdn.freesound.org/previews/663/663304_1144233-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -6,
+  "lic": "by",
+  "user": "hnieminen",
+  "title": "Branch breaks.wav"
+ },
+ "tree_fall": {
+  "id": 550918,
+  "mp3": "https://cdn.freesound.org/previews/550/550918_6667441-hq.mp3",
+  "where": "hit",
+  "len": 1.2,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "Profispiesser",
+  "title": "FXSaSc Wood Tree Trunk Impact Ground Forest 5 Variants"
+ },
+ "whoosh": {
+  "id": 683101,
+  "mp3": "https://cdn.freesound.org/previews/683/683101_6253486-hq.mp3",
+  "where": "hit",
+  "len": 1.2,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "florianreichelt",
+  "title": "quick woosh"
+ },
+ "wood_knock": {
+  "id": 648998,
+  "mp3": "https://cdn.freesound.org/previews/648/648998_3571340-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -6,
+  "lic": "by",
+  "user": "AtoMediaDesign",
+  "title": "Wooden stick hits hollow wood"
+ }
+}

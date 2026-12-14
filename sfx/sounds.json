@@ -1,0 +1,282 @@
+{
+ "tarp": {
+  "id": 785112,
+  "mp3": "https://cdn.freesound.org/previews/785/785112_13973196-hq.mp3",
+  "where": [
+   5.45,
+   6.2
+  ],
+  "len": 0.75,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "Vrymaa",
+  "title": "Tarpaulin - Mouvements"
+ },
+ "staple": {
+  "id": 408293,
+  "mp3": "https://cdn.freesound.org/previews/408/408293_7954374-hq.mp3",
+  "where": "hit",
+  "len": 0.35,
+  "gain": -12,
+  "lic": "cc0",
+  "user": "Arq1998",
+  "title": "Staple Gun Shooting.wav"
+ },
+ "wood_slam": {
+  "id": 571797,
+  "mp3": "https://cdn.freesound.org/previews/571/571797_5620304-hq.mp3",
+  "where": "hit",
+  "len": 0.8,
+  "gain": -4,
+  "lic": "cc0",
+  "user": "NachtmahrTV",
+  "title": "Door slamming hard"
+ },
+ "wind": {
+  "id": 146932,
+  "mp3": "https://cdn.freesound.org/previews/146/146932_1274078-hq.mp3",
+  "where": [
+   0.5,
+   2.9
+  ],
+  "len": 2.4,
+  "gain": -10,
+  "lic": "cc0",
+  "user": "crashoverride6",
+  "title": "Wind Gust"
+ },
+ "face_hit": {
+  "id": 348241,
+  "mp3": "https://cdn.freesound.org/previews/348/348241_4067257-hq.mp3",
+  "where": "hit",
+  "len": 0.4,
+  "gain": -3,
+  "lic": "cc0",
+  "user": "newagesoup",
+  "title": "PUNCH-BOXING-04.wav"
+ },
+ "nut_hit": {
+  "id": 348241,
+  "mp3": "https://cdn.freesound.org/previews/348/348241_4067257-hq.mp3",
+  "where": "hit",
+  "len": 0.4,
+  "gain": -3,
+  "lic": "cc0",
+  "user": "newagesoup",
+  "title": "PUNCH-BOXING-04.wav"
+ },
+ "body_fall": {
+  "id": 164077,
+  "mp3": "https://cdn.freesound.org/previews/164/164077_2969885-hq.mp3",
+  "where": "hit",
+  "len": 1.2,
+  "gain": -5,
+  "lic": "by",
+  "user": "BrassKnucklesFilms",
+  "title": "Foley - Fall.wav"
+ },
+ "door_thud": {
+  "id": 218889,
+  "mp3": "https://cdn.freesound.org/previews/218/218889_71257-hq.mp3",
+  "where": "hit",
+  "len": 1.3,
+  "gain": -4,
+  "lic": "cc0",
+  "user": "qubodup",
+  "title": "Door Smash 2"
+ },
+ "door_slam": {
+  "id": 218889,
+  "mp3": "https://cdn.freesound.org/previews/218/218889_71257-hq.mp3",
+  "where": "hit",
+  "len": 1.3,
+  "gain": -2,
+  "lic": "cc0",
+  "user": "qubodup",
+  "title": "Door Smash 2"
+ },
+ "spring_stretch": {
+  "id": 90955,
+  "mp3": "https://cdn.freesound.org/previews/90/90955_14771-hq.mp3",
+  "where": "hit",
+  "len": 0.9,
+  "gain": -9,
+  "lic": "by",
+  "user": "sandyrb",
+  "title": "SPRING 11.wav"
+ },
+ "spring_snap": {
+  "id": 877703,
+  "mp3": "https://cdn.freesound.org/previews/877/877703_19476164-hq.mp3",
+  "where": "hit",
+  "len": 0.9,
+  "gain": -4,
+  "lic": "by",
+  "user": "zenosounds",
+  "title": "Razor Metal Snap"
+ },
+ "door_glide": {
+  "id": 202666,
+  "mp3": "https://cdn.freesound.org/previews/202/202666_2814925-hq.mp3",
+  "where": [
+   1.2,
+   2.8
+  ],
+  "len": 1.6,
+  "gain": -9,
+  "lic": "cc0",
+  "user": "freesoundjon01",
+  "title": "Automatic Garage Roller Door Opening.wav"
+ },
+ "door_roll": {
+  "id": 202666,
+  "mp3": "https://cdn.freesound.org/previews/202/202666_2814925-hq.mp3",
+  "where": [
+   1.2,
+   2.8
+  ],
+  "len": 1.6,
+  "gain": -9,
+  "lic": "cc0",
+  "user": "freesoundjon01",
+  "title": "Automatic Garage Roller Door Opening.wav"
+ },
+ "chop": {
+  "id": 240984,
+  "mp3": "https://cdn.freesound.org/previews/240/240984_2035780-hq.mp3",
+  "where": "hit",
+  "len": 0.3,
+  "gain": -8,
+  "lic": "by",
+  "user": "dheming",
+  "title": "Wood_Chop_03.wav"
+ },
+ "motor_mount": {
+  "id": 810170,
+  "mp3": "https://cdn.freesound.org/previews/810/810170_17437502-hq.mp3",
+  "where": "hit",
+  "len": 0.9,
+  "gain": -8,
+  "lic": "by",
+  "user": "mokasza",
+  "title": "Heavy object drop"
+ },
+ "opener_run": {
+  "id": 414820,
+  "mp3": "https://cdn.freesound.org/previews/414/414820_1417128-hq.mp3",
+  "where": [
+   2.4,
+   5.4
+  ],
+  "len": 3.0,
+  "gain": -9,
+  "lic": "cc0",
+  "user": "bokal",
+  "title": "Opening Garage.mp3"
+ },
+ "door_shut": {
+  "id": 383441,
+  "mp3": "https://cdn.freesound.org/previews/383/383441_7146007-hq.mp3",
+  "where": [
+   4.85,
+   6.05
+  ],
+  "len": 1.2,
+  "gain": -7,
+  "lic": "cc0",
+  "user": "deleted_user_7146007",
+  "title": "Closing Old Garage Door"
+ },
+ "remote_click": {
+  "id": 340453,
+  "mp3": "https://cdn.freesound.org/previews/340/340453_3482490-hq.mp3",
+  "where": "hit",
+  "len": 0.3,
+  "gain": -6,
+  "lic": "by",
+  "user": "pfranzen",
+  "title": "Power button on TV remote"
+ },
+ "car_door": {
+  "id": 184896,
+  "mp3": "https://cdn.freesound.org/previews/184/184896_7037-hq.mp3",
+  "where": "hit",
+  "len": 1.0,
+  "gain": -4,
+  "lic": "by",
+  "user": "tim.kahn",
+  "title": "car door slam.wav"
+ },
+ "car_peel": {
+  "id": 71737,
+  "mp3": "https://cdn.freesound.org/previews/71/71737_995351-hq.mp3",
+  "where": [
+   5.55,
+   7.3
+  ],
+  "len": 1.75,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "audible-edge",
+  "title": "Chrysler LHS tire squeal 02 (04-25-2009).wav"
+ },
+ "car_in": {
+  "id": 425850,
+  "mp3": "https://cdn.freesound.org/previews/425/425850_4421503-hq.mp3",
+  "where": [
+   4.6,
+   7.4
+  ],
+  "len": 2.8,
+  "gain": -9,
+  "lic": "by",
+  "user": "Soundholder",
+  "title": "Renault Master F3500 dCi135 Exterior Passby Slow Speed Low RPM Mono Follow.wav"
+ },
+ "rain": {
+  "id": 200272,
+  "mp3": "https://cdn.freesound.org/previews/200/200272_2322692-hq.mp3",
+  "where": [
+   10.0,
+   22.0
+  ],
+  "len": 12.0,
+  "gain": -12,
+  "lic": "cc0",
+  "user": "jmbphilmes",
+  "title": "Rain heavy 2 (rural)"
+ },
+ "car_vroom": {
+  "id": 450778,
+  "mp3": "https://cdn.freesound.org/previews/450/450778_612689-hq.mp3",
+  "where": [
+   1.0,
+   3.4
+  ],
+  "len": 2.4,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "kyles",
+  "title": "auto performance car pull away fast take off big continuous rev.wav"
+ },
+ "nose_pop": {
+  "id": 329093,
+  "mp3": "https://cdn.freesound.org/previews/329/329093_2843367-hq.mp3",
+  "where": "hit",
+  "len": 0.4,
+  "gain": -8,
+  "lic": "by",
+  "user": "MrAuralization",
+  "title": "Wine Bottle Cork Pop"
+ },
+ "hey": {
+  "id": 179326,
+  "mp3": "https://cdn.freesound.org/previews/179/179326_2888453-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -4,
+  "lic": "by",
+  "user": "jorickhoofd",
+  "title": "Male screams \"Hey!\""
+ }
+}
