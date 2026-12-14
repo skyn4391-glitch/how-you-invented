@@ -1,0 +1,107 @@
+name: check
+
+# The gate every Short passes before a full render is worth paying for.
+#   - timing.py: the word clock the cuts are keyed to
+#   - check_script.py: the ladder, motive, failure and pacing rules (SKILL.md steps 3-5)
+#   - a smoke render of the scene: does the page load, draw, and take how long a frame
+# Prints everything to the log, so a failure is readable without artifacts.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'engine/**'
+      - 'scripts/**'
+      - 'shorts/**'
+      - '.github/workflows/check.yml'
+  workflow_dispatch:
+    inputs:
+      short:
+        description: Which Short to check
+        required: false
+        default: high-heels
+
+jobs:
+  script:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Word clock
+        run: |
+          set -euo pipefail
+          for d in shorts/*/; do
+            [ -f "$d/script.txt" ] || continue
+            echo "===== $d"
+            python scripts/timing.py "$d"
+          done
+      - name: Ladder and pacing
+        run: |
+          set -euo pipefail
+          fail=0
+          for d in shorts/*/; do
+            [ -f "$d/script.txt" ] || continue
+            echo "===== $d"
+            python scripts/check_script.py "$d" || fail=1
+          done
+          exit $fail
+
+  scene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Word clock first (the scene imports timing.js)
+        run: |
+          set -euo pipefail
+          for d in shorts/*/; do [ -f "$d/script.txt" ] && python scripts/timing.py "$d" >/dev/null; done
+
+      - name: Tools
+        working-directory: engine
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npx --no-install playwright-core install --with-deps chromium
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Smoke render of ${{ inputs.short || 'high-heels' }}
+        working-directory: engine
+        run: |
+          set -euo pipefail
+          s="${{ inputs.short || 'high-heels' }}"
+          mkdir -p ../out
+          # 12 frames: proves the page loads, the cast and props load, and prints ms/frame
+          node run.mjs "$s.html" film ../out/smoke.mp4 0 12
+          ffprobe -v error -show_entries stream=width,height,nb_frames -of default=nw=1 ../out/smoke.mp4
+
+      - name: Stills of every shot
+        working-directory: engine
+        run: |
+          set -euo pipefail
+          s="${{ inputs.short || 'high-heels' }}"
+          mkdir -p ../out/st
+          node run.mjs "$s.html" shotstills ../out/st || echo "(no __SHOTS: the page did not get to the film)"
+          ls ../out/st | head -40
+
+      - name: The checker
+        working-directory: engine
+        run: |
+          set -euo pipefail
+          s="${{ inputs.short || 'high-heels' }}"
+          node run.mjs "$s.html" check ../out/check.json 0.2 || true
+          python -c "
+import json
+d = json.load(open('../out/check.json'))
+print('duration', d['duration'], 'hook', d['hook'])
+print(len(d['problems']), 'problem(s)')
+for p in d['problems'][:25]:
+    print(' ', p['kind'], p['a'], '~', p['b'], p['ranges'][:2])
+"

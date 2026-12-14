@@ -3,11 +3,12 @@ name: unpack
 # Opens how-you-invented.zip (release v3) into this repository, once.
 # The working device has no shell, so the unzip happens here and the result
 # arrives by git pull. Every step is skipped as soon as SKILL.md is present at
-# the root, so running the workflow again later is harmless.
+# the root, so this runs harmlessly on later pushes.
+#
+# workflow_dispatch only: a push trigger would re-check on every commit, and the
+# one thing it exists for already happened.
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
