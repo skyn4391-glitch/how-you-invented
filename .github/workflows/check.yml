@@ -38,13 +38,39 @@ jobs:
             python scripts/timing.py "$d"
           done
       - name: Ladder and pacing
+        # check_script.py enforces the skill's own format (SKILL.md step 3: a motive line, four
+        # "So you ..." fixes, three physical failures, 120-140 words). That is the format of the
+        # channel the skill was built for, not of every Short. A Short written in a different
+        # format says so here, in LADDER_EXEMPT, and only its pacing is checked.
+        # shorts/high-heels is a LorrieEX history explainer: it does not use the ladder at all.
         run: |
           set -euo pipefail
+          LADDER_EXEMPT="high-heels"
           fail=0
           for d in shorts/*/; do
             [ -f "$d/script.txt" ] || continue
+            name=$(basename "$d")
             echo "===== $d"
-            python scripts/check_script.py "$d" || fail=1
+            if [ "$name" = "$LADDER_EXEMPT" ]; then
+              echo "(not the ladder format: pacing only)"
+              python scripts/timing.py "$d" >/dev/null
+              python - "$d" <<'PY'
+          import json, sys, pathlib
+          d = json.loads((pathlib.Path(sys.argv[1]) / 'timing.json').read_text())
+          rate = d['words'] / (d['last_word_end'] - d['voice_start'])
+          tail = d['duration'] - d['last_word_end']
+          checks = [(36 <= d['duration'] <= 59, f"{d['duration']:.1f} s long (a Short may run to 60)"),
+                    (3.0 <= rate <= 4.2, f"{rate:.2f} words/s (conversational)"),
+                    (d['voice_start'] <= 0.12, f"voice starts at {d['voice_start']:.2f} s"),
+                    (tail <= 0.45, f"ends {tail:.2f} s after the last word")]
+          bad = 0
+          for ok, msg in checks:
+              print(('PASS  ' if ok else 'FAIL  ') + msg); bad += 0 if ok else 1
+          sys.exit(1 if bad else 0)
+          PY
+            else
+              python scripts/check_script.py "$d" || fail=1
+            fi
           done
           exit $fail
 

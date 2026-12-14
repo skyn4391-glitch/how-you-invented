@@ -28,12 +28,15 @@ const T = {
   lens: Wd(5, 19),        // "Would you saddle up"
 };
 
-// A hand closes on a shoe's heel, the toe up and out, so the heel is what reads on camera
+// A hand closes on a shoe's heel, the toe up and out, so the heel is what reads on camera.
+// The object is moved about this frame, so its matrix is refreshed first: localToWorld reads a stale one otherwise.
 function holdByHeel(P, obj, side, dir) {
+  obj.updateMatrixWorld(true);
   const pt = obj.userData.grip;
   P.reachTo(side, obj.localToWorld(pt.clone()), { part: 'fist', dir, palm: V(0, 0, 1), curl: 0.85, thumb: 0.5 });
   P.touch('fist.' + side, obj, pt.clone());
 }
+const heelWorld = (obj) => { obj.updateMatrixWorld(true); return obj.localToWorld(obj.userData.grip.clone()); };
 
 const SHOTS = [
   // 1. HOOK. Lorrie is already in frame with the stiletto up, camera pushing in. "Who invented high heels?"
@@ -55,7 +58,7 @@ const SHOTS = [
     if (t > T.turn + 0.3) lorrie.eyes(S.cam.position.clone());
     face(lorrie, 'happy', 0.6); faceOn(lorrie, t, 'smug', T.turn + 0.2, { hold: 1.1 });
     const u = E.out(clamp01(t / Math.max(0.5, C(1))));
-    const heel = STILETTO.localToWorld(STILETTO.userData.grip.clone());
+    const heel = heelWorld(STILETTO);
     cam(t, 0, C(1), lerpV(V(1.55, 1.66, 2.75), V(1.2, 1.5, 1.95), u), lerpV(V(1.1, 1.6, 2.3), V(0.85, 1.42, 1.7), u),
       heel.clone().add(V(0.05, 0.06, 0.05)), heel.clone(), 42, { focus: 1.2 }); }],
 
@@ -97,7 +100,7 @@ const SHOTS = [
     lorrie.look(COURT.localToWorld(V(0, 0.12, 0)), 0.6);
     face(lorrie, 'happy', 0.75); face(court, 'smug', 0.9);
     court.look(lerpV(COURT.localToWorld(V(0, 0.2, 0)), S.cam.position.clone(), 0.5), 0.7);
-    const heel = COURT.localToWorld(COURT.userData.grip.clone());
+    const heel = heelWorld(COURT);
     cam(t, C(2), C(3), lerpV(heel.clone().add(V(0.26, 0.09, 0.22)), V(1.3, 1.5, 2.4), pull),
       lerpV(heel.clone().add(V(0.3, 0.16, 0.3)), V(1.15, 1.4, 2.1), pull),
       lerpV(heel, V(0.1, 0.95, -0.7), pull), lerpV(heel.clone(), V(0.2, 1.0, -0.3), pull), 42,
@@ -112,7 +115,7 @@ const SHOTS = [
     COURT.rotation.y = 0.5 + turn * 0.85;
     court.look(lerpV(COURT.localToWorld(V(0, 0.12, 0)), S.cam.position.clone(), turn * 0.65), 0.8);
     face(court, 'smug', 1); faceOn(court, t, 'happy', Wd(3, 25), { hold: 0.9 });
-    const heel = COURT.localToWorld(COURT.userData.grip.clone());
+    const heel = heelWorld(COURT);
     const u = E.out(clamp01((t - C(3)) / Math.max(0.9, T.heelTurn - C(3))));
     const down = ss(T.heelTurn - 0.6, T.heelTurn + 0.8, t);
     cam(t, C(3), C(4), lerpV(V(0.85, 1.45, 2.2), V(0.62, 0.62, 1.15), u), lerpV(V(0.8, 1.4, 2.15), V(0.72, 0.75, 1.25), u),
@@ -125,7 +128,8 @@ const SHOTS = [
     const spin = E.sio(ss(T.spin, T.spinEnd, t));
     BOARD.rotation.y = -1.0 + spin * PI * 0.95;
     M.stand(lorrie, 0.82, 0.62, -2.55, t, { hands: false, glance: false, k: 6 });
-    const edgeR = BOARD.localToWorld(V(0.3, 1.3, 0)), edgeL = BOARD.localToWorld(V(-0.32, 1.32, 0));
+    const edgeR = (BOARD.updateMatrixWorld(true), BOARD.localToWorld(V(0.3, 1.3, 0)));
+    const edgeL = BOARD.localToWorld(V(-0.32, 1.32, 0));
     lorrie.reachTo('R', edgeR, { part: 'fist', curl: 0.85, dir: V(-1, 0, 0), palm: V(0, 0, 1) });
     lorrie.reachTo('L', edgeL, { part: 'fist', curl: 0.85, dir: V(1, 0, 0), palm: V(0, 0, 1) });
     lorrie.touch('fist.R', BOARD, V(0.3, 1.3, 0)); lorrie.touch('fist.L', BOARD, V(-0.32, 1.32, 0));
@@ -148,7 +152,7 @@ const SHOTS = [
     lorrie.look(lerpV(STILETTO.localToWorld(V(0, 0.14, 0)), S.cam.position.clone(), 0.4 + 0.6 * lens), 0.85);
     if (lens > 0.4) lorrie.eyes(S.cam.position.clone());
     face(lorrie, 'happy', 0.6); faceOn(lorrie, t, 'smug', T.lens + 0.25, { hold: 1.5 });
-    const heel = STILETTO.localToWorld(STILETTO.userData.grip.clone());
+    const heel = heelWorld(STILETTO);
     cam(t, C(5), END, lerpV(V(1.5, 1.6, 2.65), V(1.28, 1.52, 2.1), E.out(clamp01((t - C(5)) / 2.2))), V(1.36, 1.55, 2.0),
       lerpV(V(0.6, 1.15, 0.1), heel.clone(), 0.35), V(0.62, 1.18, 0.0), 42, { focus: 1.5 }); }],
 ];

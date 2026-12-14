@@ -57,8 +57,9 @@ jobs:
           set -euo pipefail
           d="shorts/${{ inputs.short }}"
           python scripts/timing.py "$d"
-          echo "--- the ladder check, before any voice exists ---"
-          python scripts/check_script.py "$d" || echo "(the checks above are the plan; fix FAILs in script.txt)"
+          # check_script.py enforces the skill's own ladder format, which shorts/high-heels does not
+          # use (see check.yml). Its pacing is checked below, on the measured read.
+          python scripts/check_script.py "$d" || echo "(ladder rules do not apply to this format)"
 
       - name: Demo narration
         env:
@@ -70,8 +71,14 @@ jobs:
           set -euo pipefail
           d="shorts/${{ inputs.short }}"
           python scripts/timing.py "$d" --words "$d/words.json"
-          # the ladder and pacing rules, now against real timing
-          python scripts/check_script.py "$d" || true
+          python - "$d" <<'PY'
+          import json, sys, pathlib
+          d = json.loads((pathlib.Path(sys.argv[1]) / 'timing.json').read_text())
+          rate = d['words'] / (d['last_word_end'] - d['voice_start'])
+          tail = d['duration'] - d['last_word_end']
+          print(f"{d['words']} words, {d['duration']:.2f} s, {rate:.2f} words/s, voice from {d['voice_start']:.2f} s, tail {tail:.2f} s")
+          print('pacing ' + ('OK' if 36 <= d['duration'] <= 59 and tail <= 0.6 else 'OUT OF RANGE: see PIPELINE.md'))
+          PY
           ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$d/voice.wav"
 
       - name: Commit
