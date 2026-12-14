@@ -18,12 +18,12 @@ const HIDE = () => { for (const P of [lorrie, rider, court]) P.root.visible = fa
 const T = {
   lower: Wd(0, 3),        // "high heels": she lowers the shoe
   turn: Wd(0, 9),         // "nobody knows"
-  intoStirrup: Wd(1, 6),  // "used"
-  inStirrup: Wd(1, 8) + 0.25,
+  intoStirrup: Wd(1, 6),  // "used": the boot starts down
+  inStirrup: Wd(1, 15),   // "stirrups": it is home
   stand: Wd(1, 18),       // "stood up to shoot"
   heelTurn: Wd(3, 16),    // "red heels": the red heel comes round
   spin: Wd(4, 3),         // "the fashion split"
-  spinEnd: Wd(4, 17),     // "narrower and taller"
+  spinEnd: Wd(4, 15),     // "narrower": the display has come round to women's heels
   lift: Wd(5, 14),        // "royal status"
   lens: Wd(5, 19),        // "Would you saddle up"
 };

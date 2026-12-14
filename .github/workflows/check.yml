@@ -1,25 +1,19 @@
 name: check
 
-# The gate every Short passes before a full render is worth paying for.
-#   - timing.py: the word clock the cuts are keyed to
-#   - check_script.py: the ladder, motive, failure and pacing rules (SKILL.md steps 3-5)
-#   - a smoke render of the scene: does the page load, draw, and take how long a frame
-# Prints everything to the log, so a failure is readable without artifacts.
+# The gate a Short passes before a full render is worth paying for.
+#   script: timing.py and the format check (check_script.py, or check_pacing.py for a Short
+#           that is not in the skill's ladder format)
+#   scene:  a 12-frame smoke render (proves the page loads, prints ms/frame), a still of every
+#           shot, and the clip checker
+# Everything prints to the log, so a failure is readable without artifacts.
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - 'engine/**'
-      - 'scripts/**'
-      - 'shorts/**'
-      - '.github/workflows/check.yml'
-  workflow_dispatch:
-    inputs:
-      short:
-        description: Which Short to check
-        required: false
-        default: high-heels
+
+permissions:
+  contents: read
 
 jobs:
   script:
@@ -29,45 +23,34 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Word clock
+
+      - name: Word clock for every Short
         run: |
           set -euo pipefail
           for d in shorts/*/; do
-            [ -f "$d/script.txt" ] || continue
-            echo "===== $d"
-            python scripts/timing.py "$d"
+            if [ -f "$d/script.txt" ]; then
+              echo "===== $d"
+              python scripts/timing.py "$d"
+            fi
           done
-      - name: Ladder and pacing
-        # check_script.py enforces the skill's own format (SKILL.md step 3: a motive line, four
-        # "So you ..." fixes, three physical failures, 120-140 words). That is the format of the
-        # channel the skill was built for, not of every Short. A Short written in a different
-        # format says so here, in LADDER_EXEMPT, and only its pacing is checked.
-        # shorts/high-heels is a LorrieEX history explainer: it does not use the ladder at all.
+
+      - name: Format and pacing
         run: |
           set -euo pipefail
+          # check_script.py enforces the skill's own format (SKILL.md step 3: a motive line, four
+          # "So you ..." fixes, three physical failures, 120-140 words). That is the format the
+          # skill was measured on, not the only one a Short can use. A Short written differently
+          # is listed here and checked by scripts/check_pacing.py instead.
+          # shorts/high-heels is a LorrieEX history explainer: no ladder at all.
           LADDER_EXEMPT="high-heels"
           fail=0
           for d in shorts/*/; do
-            [ -f "$d/script.txt" ] || continue
+            if [ ! -f "$d/script.txt" ]; then continue; fi
             name=$(basename "$d")
             echo "===== $d"
             if [ "$name" = "$LADDER_EXEMPT" ]; then
               echo "(not the ladder format: pacing only)"
-              python scripts/timing.py "$d" >/dev/null
-              python - "$d" <<'PY'
-          import json, sys, pathlib
-          d = json.loads((pathlib.Path(sys.argv[1]) / 'timing.json').read_text())
-          rate = d['words'] / (d['last_word_end'] - d['voice_start'])
-          tail = d['duration'] - d['last_word_end']
-          checks = [(36 <= d['duration'] <= 59, f"{d['duration']:.1f} s long (a Short may run to 60)"),
-                    (3.0 <= rate <= 4.2, f"{rate:.2f} words/s (conversational)"),
-                    (d['voice_start'] <= 0.12, f"voice starts at {d['voice_start']:.2f} s"),
-                    (tail <= 0.45, f"ends {tail:.2f} s after the last word")]
-          bad = 0
-          for ok, msg in checks:
-              print(('PASS  ' if ok else 'FAIL  ') + msg); bad += 0 if ok else 1
-          sys.exit(1 if bad else 0)
-          PY
+              python scripts/check_pacing.py "$d" || fail=1
             else
               python scripts/check_script.py "$d" || fail=1
             fi
@@ -88,7 +71,9 @@ jobs:
       - name: Word clock first (the scene imports timing.js)
         run: |
           set -euo pipefail
-          for d in shorts/*/; do [ -f "$d/script.txt" ] && python scripts/timing.py "$d" >/dev/null; done
+          for d in shorts/*/; do
+            if [ -f "$d/script.txt" ]; then python scripts/timing.py "$d" >/dev/null; fi
+          done
 
       - name: Tools
         working-directory: engine
@@ -98,36 +83,36 @@ jobs:
           npx --no-install playwright-core install --with-deps chromium
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
 
-      - name: Smoke render of ${{ inputs.short || 'high-heels' }}
+      - name: Smoke render, 12 frames
         working-directory: engine
         run: |
           set -euo pipefail
-          s="${{ inputs.short || 'high-heels' }}"
           mkdir -p ../out
-          # 12 frames: proves the page loads, the cast and props load, and prints ms/frame
-          node run.mjs "$s.html" film ../out/smoke.mp4 0 12
+          node run.mjs high-heels.html film ../out/smoke.mp4 0 12
           ffprobe -v error -show_entries stream=width,height,nb_frames -of default=nw=1 ../out/smoke.mp4
 
-      - name: Stills of every shot
+      - name: A still of every shot
         working-directory: engine
         run: |
           set -euo pipefail
-          s="${{ inputs.short || 'high-heels' }}"
           mkdir -p ../out/st
-          node run.mjs "$s.html" shotstills ../out/st || echo "(no __SHOTS: the page did not get to the film)"
-          ls ../out/st | head -40
+          node run.mjs high-heels.html shotstills ../out/st
+          ls ../out/st
 
-      - name: The checker
+      - name: The clip checker
         working-directory: engine
         run: |
           set -euo pipefail
-          s="${{ inputs.short || 'high-heels' }}"
-          node run.mjs "$s.html" check ../out/check.json 0.2 || true
-          python -c "
-import json
-d = json.load(open('../out/check.json'))
-print('duration', d['duration'], 'hook', d['hook'])
-print(len(d['problems']), 'problem(s)')
-for p in d['problems'][:25]:
-    print(' ', p['kind'], p['a'], '~', p['b'], p['ranges'][:2])
-"
+          mkdir -p ../out
+          node run.mjs high-heels.html check ../out/check.json 0.2 || true
+          python ../scripts/summarise_check.py ../out/check.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: check-output
+          path: |
+            out/st
+            out/check.json
+            out/smoke.mp4
+          if-no-files-found: warn
