@@ -28,15 +28,26 @@ const T = {
   lens: Wd(5, 19),        // "Would you saddle up"
 };
 
-// A hand closes on a shoe's heel, the toe up and out, so the heel is what reads on camera.
-// The object is moved about this frame, so its matrix is refreshed first: localToWorld reads a stale one otherwise.
-function holdByHeel(P, obj, side, dir) {
+// Presenting a shoe: the HEEL is put at a chosen point in the world (worldHeel), the shoe hangs from
+// it at `euler`, then the hand closes on that heel. The heel is placed first and never moved again, so
+// the shoe and the fist cannot chase each other as they would if each were put where the other is.
+function presentShoe(P, obj, side, worldHeel, euler) {
+  obj.rotation.set(euler.x, euler.y, euler.z);
   obj.updateMatrixWorld(true);
-  const pt = obj.userData.grip;
-  P.reachTo(side, obj.localToWorld(pt.clone()), { part: 'fist', dir, palm: V(0, 0, 1), curl: 0.85, thumb: 0.5 });
-  P.touch('fist.' + side, obj, pt.clone());
+  const off = obj.userData.grip.clone().applyQuaternion(obj.quaternion);
+  obj.position.copy(worldHeel).sub(off);
+  obj.updateMatrixWorld(true);
+  P.reachTo(side, worldHeel, { part: 'fist', dir: V(0, 0.35, -1).normalize(), palm: V(0, 0, 1), curl: 0.85, thumb: 0.5 });
+  P.touch('fist.' + side, obj, obj.userData.grip.clone());
+}
+// A hand closes on a heel that is already placed; only the arm moves.
+function holdAtHeel(P, obj, side, worldHeel, dir) {
+  P.reachTo(side, worldHeel, { part: 'fist', dir, palm: V(0, 0, 1), curl: 0.85, thumb: 0.5 });
+  P.touch('fist.' + side, obj, obj.userData.grip.clone());
 }
 const heelWorld = (obj) => { obj.updateMatrixWorld(true); return obj.localToWorld(obj.userData.grip.clone()); };
+// the point out in front of this person's chest where a presented shoe sits, within her own reach
+const chestPoint = (P, up = 0.24, out = 0.32) => P.wp('spine05').add(P.toWorldDir(0, 0, 1).multiplyScalar(out)).add(V(0, up - 0.06, 0));
 
 const SHOTS = [
   // 1. HOOK. Lorrie is already in frame with the stiletto up, camera pushing in. "Who invented high heels?"
@@ -45,11 +56,11 @@ const SHOTS = [
     M.stand(lorrie, 0.92, 0.2, -2.45, t, { hands: false, glance: false, energy: 0.9, k: 1 });
     const held = t < C(1) - 0.05;
     if (held) {
-      // the shoe is up beside her chest; she lowers it on "high heels" so the heel fills the frame
+      // the shoe hangs, heel up, at her chest; she lowers it on "high heels" and turns it to the lens,
+      // so the heel (already where the frame is) stays the thing that reads
       const drop = E.sio(ss(T.lower - 0.5, T.lower + 0.25, t));
-      STILETTO.position.copy(lorrie.point('fist.R')).add(lerpV(V(0.02, 0.2, -0.03), V(0.06, 0.02, 0.02), drop));
-      STILETTO.rotation.set(-0.55 + 0.3 * drop, 0.6 + 0.3 * drop, 0.15);
-      holdByHeel(lorrie, STILETTO, 'R', V(0, 0.35, -1).normalize());
+      presentShoe(lorrie, STILETTO, 'R', chestPoint(lorrie).add(V(0, 0.1 - 0.24 * drop, 0)),
+        { x: -0.55 + 0.3 * drop, y: PI + 0.6 + 0.3 * drop, z: 0.15 });
     } else {
       STILETTO.position.copy(PLACE.shoe); STILETTO.rotation.set(0, 0.35, 0);
       life.armsIdle(lorrie, t, { hands: 'down' });
@@ -69,13 +80,17 @@ const SHOTS = [
     M.stand(rider, 0.03, -1.15, 0.1, t, { hands: false, glance: false, k: 2 });
     // the boot comes down from beside her hip into the stirrup, then rises with her
     const put = E.sio(ss(T.intoStirrup, T.inStirrup, t)), rise = E.sio(ss(T.stand, LE(1) - 0.2, t));
+    STIRRUP.updateMatrixWorld(true);
     const inStirrup = STIRRUP.localToWorld(V(0, -0.055, 0));
-    BOOT.position.copy(lerpV(rider.local(0.14, 0.86, 0.16), inStirrup, put));
     BOOT.rotation.set(put * PI * 0.5, PI + 0.2, 0);
+    BOOT.updateMatrixWorld(true);
+    BOOT.position.copy(lerpV(rider.local(0.14, 0.86, 0.16), inStirrup, put));
     BOOT.position.y += rise * (put > 0.9 ? 0.14 : 0.02);
-    if (put < 1) holdByHeel(rider, BOOT, 'R', V(0, 0.4, 1).normalize());
-    else {
-      // both fists on the stirrup leather: she is holding the stirrup, not an invisible reins
+    BOOT.updateMatrixWorld(true);
+    if (put < 1) {
+      holdAtHeel(rider, BOOT, 'R', BOOT.localToWorld(BOOT.userData.grip.clone()), V(0, 0.4, 1).normalize());
+    } else {
+      // both fists on the stirrup leather: she is holding the stirrup, not invisible reins
       rider.reachTo('R', STIRRUP.localToWorld(V(0.06, 0.02, 0.02)), { part: 'fist', curl: 0.8, dir: V(0, 1, 0), palm: V(1, 0, 0) });
       rider.touch('fist.R', STIRRUP, V(0.06, 0.02, 0.02));
     }
@@ -144,9 +159,11 @@ const SHOTS = [
     M.stand(lorrie, 0.88, 0.25, -2.4, t, { hands: false, glance: false, k: 7 });
     const lift = E.sio(ss(T.lift, T.lift + 0.9, t));
     if (lift > 0.02) {
-      STILETTO.position.copy(lerpV(PLACE.shoe, lorrie.point('fist.R').add(V(0.02, 0.19, -0.02)), lift));
-      STILETTO.rotation.set(-0.55 * lift, 0.55 * lift, 0.15 * lift);
-      holdByHeel(lorrie, STILETTO, 'R', V(0, 0.35, -1).normalize());
+      // she takes the shoe off its plinth and brings it up beside the boot: the heel goes to a point at
+      // her chest that does not depend on where her hand ends up, so the two never chase each other
+      presentShoe(lorrie, STILETTO, 'R',
+        lerpV(PLACE.shoe.clone().add(V(0, 0.06, 0)), chestPoint(lorrie, 0.2, 0.3), lift),
+        { x: -0.55 * lift, y: 0.55 * lift, z: 0.15 * lift });
     } else { STILETTO.position.copy(PLACE.shoe); STILETTO.rotation.set(0, 0.35, 0); life.armsIdle(lorrie, t, { hands: 'down' }); }
     const lens = ss(T.lens, T.lens + 0.5, t);
     lorrie.look(lerpV(STILETTO.localToWorld(V(0, 0.14, 0)), S.cam.position.clone(), 0.4 + 0.6 * lens), 0.85);
