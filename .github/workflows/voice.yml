@@ -1,12 +1,14 @@
 name: voice
 
-# Makes the DEMO narration and the word clock the cuts are keyed to, on a machine
-# with a free offline voice (no ElevenLabs account, no API key). Commits the
-# results back so the render job can use them.
+# Makes the DEMO narration and the word clock the cuts are keyed to, on a machine with a free
+# offline voice (no ElevenLabs account, no API key), and commits the results back for the render.
 #
-# This voice is a placeholder. SKILL.md is explicit that the real Short wants the
-# channel's own voice; replace voice.wav with the real read and re-run this
-# workflow (or `timing.py --words`) and every cut tightens by itself.
+# The voice is a placeholder. SKILL.md is explicit that the real Short wants the channel's own
+# voice; replace voice.wav with the real read, re-run `timing.py --words`, and every cut
+# tightens by itself. See PIPELINE.md.
+#
+# Triggers on a change to the Short's narration (script.txt, from which timing.py writes vo.txt)
+# as well as by hand, so asking for a different read is a text edit and a push.
 
 on:
   workflow_dispatch:
@@ -14,17 +16,22 @@ on:
       short:
         description: Short folder under shorts/ (hammock, high-heels, ...)
         required: true
-        default: hammock
+        default: high-heels
       voice:
         description: Piper voice id
         required: false
         default: en_US-hfc_female-medium
+  push:
+    branches: [main]
+    paths:
+      - 'shorts/high-heels/script.txt'
+      - '.github/workflows/voice.yml'
 
 permissions:
   contents: write
 
 concurrency:
-  group: voice-${{ inputs.short }}
+  group: voice
   cancel-in-progress: false
 
 jobs:
@@ -39,6 +46,18 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Work out which Short and voice
+        id: cfg
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "short=${{ inputs.short }}" >> "$GITHUB_OUTPUT"
+            echo "voice=${{ inputs.voice }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "short=high-heels" >> "$GITHUB_OUTPUT"
+            echo "voice=en_US-hfc_female-medium" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Install
         run: |
           set -euo pipefail
@@ -50,44 +69,36 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/piper
-          key: piper-${{ inputs.voice }}
+          key: piper-${{ steps.cfg.outputs.voice }}
 
       - name: Word clock from the script text
         run: |
           set -euo pipefail
-          d="shorts/${{ inputs.short }}"
+          d="shorts/${{ steps.cfg.outputs.short }}"
           python scripts/timing.py "$d"
           # check_script.py enforces the skill's own ladder format, which shorts/high-heels does not
           # use (see check.yml). Its pacing is checked below, on the measured read.
           python scripts/check_script.py "$d" || echo "(ladder rules do not apply to this format)"
 
       - name: Demo narration
-        env:
-          PIPER_DATA: ${{ github.workspace }}/.piper-voices
-        run: python scripts/voice_free_tts.py "shorts/${{ inputs.short }}" --voice "${{ inputs.voice }}"
+        # no PIPER_DATA: the script uses ~/.cache/piper, which is what the cache step above keeps
+        run: python scripts/voice_free_tts.py "shorts/${{ steps.cfg.outputs.short }}" --voice "${{ steps.cfg.outputs.voice }}"
 
       - name: Put the cuts on the measured read
         run: |
           set -euo pipefail
-          d="shorts/${{ inputs.short }}"
+          d="shorts/${{ steps.cfg.outputs.short }}"
           python scripts/timing.py "$d" --words "$d/words.json"
-          python - "$d" <<'PY'
-          import json, sys, pathlib
-          d = json.loads((pathlib.Path(sys.argv[1]) / 'timing.json').read_text())
-          rate = d['words'] / (d['last_word_end'] - d['voice_start'])
-          tail = d['duration'] - d['last_word_end']
-          print(f"{d['words']} words, {d['duration']:.2f} s, {rate:.2f} words/s, voice from {d['voice_start']:.2f} s, tail {tail:.2f} s")
-          print('pacing ' + ('OK' if 36 <= d['duration'] <= 59 and tail <= 0.6 else 'OUT OF RANGE: see PIPELINE.md'))
-          PY
+          python scripts/check_pacing.py "$d"
           ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$d/voice.wav"
 
       - name: Commit
         run: |
           set -euo pipefail
-          d="shorts/${{ inputs.short }}"
+          d="shorts/${{ steps.cfg.outputs.short }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f "$d/voice.wav" "$d/words.json" "$d/vo.txt" "$d/timing.json" "$d/timing.js"
           if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
-          git commit -m "Demo voice and word clock for ${{ inputs.short }}"
+          git commit -m "Demo voice and word clock for ${{ steps.cfg.outputs.short }}"
           git push
