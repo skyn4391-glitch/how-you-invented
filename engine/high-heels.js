@@ -89,19 +89,24 @@ function heel(h, taper, mat, back = -0.075, fore = 0.03) {
   g.position.set(0, h / 2, back + fore / 2);
   g.scale.set(1.25, 1, 1.05); g.castShadow = true; return g;
 }
-// the upper: a shell over the foot, plus a boot's shaft round the calf
+// the upper: a closed domed shell over the foot (a closed half-sphere, so you never see through it),
+// plus a boot's shaft round the calf with its mouth capped by a ring
 function upper(L, W, H, mat, o = {}) {
   const g = new THREE.Group();
   const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 26, 16, 0, PI * 2, 0, PI * 0.5), mat);
   shell.scale.set(W * 0.52, H, L * 0.4); shell.position.set(0, 0.012, L * 0.06); shell.castShadow = true; g.add(shell);
+  // the dome is a half sphere, so its underside is an open rim: a cap at sole level closes it
+  const cap = new THREE.Mesh(new THREE.CircleGeometry(1, 26), mat);
+  cap.rotation.x = PI / 2; cap.scale.set(W * 0.52, L * 0.4, 1); cap.position.set(0, 0.012, L * 0.06); g.add(cap);
   if (o.shaft) {
-    const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.078, o.shaft, 20, 1, true), mat);
-    sh.position.set(0, 0.05 + o.shaft / 2, -L * 0.06); sh.castShadow = true;
-    const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, o.shaft, 20, 1, true),
-      std({ color: '#3a3f4a', roughness: 0.9, side: THREE.BackSide }));
-    inner.position.copy(sh.position); g.add(sh, inner);
-    const band = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.008, 8, 22), mat);
+    // a plain cylinder is open at both ends: close the top with a disc and a rolled rim
+    const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.078, o.shaft, 20), mat);
+    sh.position.set(0, 0.05 + o.shaft / 2, -L * 0.06); sh.castShadow = true; g.add(sh);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.064, 0.009, 8, 24), mat);
     band.rotation.x = PI / 2; band.position.set(0, 0.05 + o.shaft, -L * 0.06); g.add(band);
+    const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.058, 22),
+      std({ color: '#2a2b2f', roughness: 0.95 }));
+    mouth.rotation.x = -PI / 2; mouth.position.set(0, 0.05 + o.shaft - 0.008, -L * 0.06); g.add(mouth);
   }
   return g;
 }

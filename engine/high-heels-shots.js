@@ -53,14 +53,15 @@ const SHOTS = [
   // 1. HOOK. Lorrie is already in frame with the stiletto up, camera pushing in. "Who invented high heels?"
   [0, (t) => {
     HIDE(); lorrie.root.visible = true;
-    M.stand(lorrie, 0.92, 0.2, -2.45, t, { hands: false, glance: false, energy: 0.9, k: 1 });
+    // she stands in front of the plinths, facing us (body +z, so ry = 0); the plinths are behind her
+    M.stand(lorrie, 0.9, 0.05, 0, t, { hands: false, glance: false, energy: 0.95, k: 1 });
     const held = t < C(1) - 0.05;
     if (held) {
       // the shoe hangs, heel up, at her chest; she lowers it on "high heels" and turns it to the lens,
       // so the heel (already where the frame is) stays the thing that reads
       const drop = E.sio(ss(T.lower - 0.5, T.lower + 0.25, t));
       presentShoe(lorrie, STILETTO, 'R', chestPoint(lorrie).add(V(0, 0.1 - 0.24 * drop, 0)),
-        { x: -0.55 + 0.3 * drop, y: PI + 0.6 + 0.3 * drop, z: 0.15 });
+        { x: -0.55 + 0.3 * drop, y: 0.6 + 0.3 * drop, z: 0.15 });
     } else {
       STILETTO.position.copy(PLACE.shoe); STILETTO.rotation.set(0, 0.35, 0);
       life.armsIdle(lorrie, t, { hands: 'down' });
@@ -70,62 +71,66 @@ const SHOTS = [
     face(lorrie, 'happy', 0.6); faceOn(lorrie, t, 'smug', T.turn + 0.2, { hold: 1.1 });
     const u = E.out(clamp01(t / Math.max(0.5, C(1))));
     const heel = heelWorld(STILETTO);
-    cam(t, 0, C(1), lerpV(V(1.55, 1.66, 2.75), V(1.2, 1.5, 1.95), u), lerpV(V(1.1, 1.6, 2.3), V(0.85, 1.42, 1.7), u),
+    cam(t, 0, C(1), lerpV(V(1.5, 1.62, 2.5), V(1.15, 1.5, 1.75), u), lerpV(V(1.1, 1.58, 2.05), V(0.82, 1.42, 1.5), u),
       heel.clone().add(V(0.05, 0.06, 0.05)), heel.clone(), 42, { focus: 1.2 }); }],
 
   // 2. THE RIDING TOOL. The boot goes into the stirrup and she rises on it. "Around the 10th century..."
   [C(1), (t) => {
     HIDE(); rider.root.visible = true; STIRRUP.visible = true;
-    STIRRUP.position.set(0.0, 0.6, -0.28);
-    M.stand(rider, 0.03, -1.15, 0.1, t, { hands: false, glance: false, k: 2 });
+    STIRRUP.position.set(0.02, 0.62, 0.08);
+    // facing us, well clear of the plinths; the stirrup is in front of her, on the floor beside her foot
+    M.stand(rider, 0.02, 0.25, 0, t, { hands: false, glance: false, k: 2 });
     // the boot comes down from beside her hip into the stirrup, then rises with her
     const put = E.sio(ss(T.intoStirrup, T.inStirrup, t)), rise = E.sio(ss(T.stand, LE(1) - 0.2, t));
     STIRRUP.updateMatrixWorld(true);
     const inStirrup = STIRRUP.localToWorld(V(0, -0.055, 0));
-    BOOT.rotation.set(put * PI * 0.5, PI + 0.2, 0);
+    const from = rider.wp('wrist.R').add(V(0, 0.02, 0.14));
+    BOOT.rotation.set(put * PI * 0.55, 0.2, 0);
     BOOT.updateMatrixWorld(true);
-    BOOT.position.copy(lerpV(rider.local(0.14, 0.86, 0.16), inStirrup, put));
-    BOOT.position.y += rise * (put > 0.9 ? 0.14 : 0.02);
+    BOOT.position.copy(lerpV(from, inStirrup, put));
+    BOOT.position.y += rise * 0.1;
     BOOT.updateMatrixWorld(true);
     if (put < 1) {
-      holdAtHeel(rider, BOOT, 'R', BOOT.localToWorld(BOOT.userData.grip.clone()), V(0, 0.4, 1).normalize());
+      holdAtHeel(rider, BOOT, 'R', heelWorld(BOOT), V(0, 0.4, 1).normalize());
     } else {
-      // both fists on the stirrup leather: she is holding the stirrup, not invisible reins
-      rider.reachTo('R', STIRRUP.localToWorld(V(0.06, 0.02, 0.02)), { part: 'fist', curl: 0.8, dir: V(0, 1, 0), palm: V(1, 0, 0) });
-      rider.touch('fist.R', STIRRUP, V(0.06, 0.02, 0.02));
+      // she is holding the stirrup's leather with both hands, not invisible reins
+      rider.reachTo('R', STIRRUP.localToWorld(V(0.05, 0.2, 0.0)), { part: 'fist', curl: 0.8, dir: V(0, 1, 0), palm: V(-1, 0, 0) });
+      rider.touch('fist.R', STIRRUP, V(0.05, 0.2, 0.0));
     }
-    rider.reachTo('L', STIRRUP.localToWorld(V(-0.04, 0.1, 0.01)), { part: 'fist', curl: 0.85, dir: V(0, 1, 0), palm: V(-1, 0, 0) });
-    rider.touch('fist.L', STIRRUP, V(-0.04, 0.1, 0.01));
-    M.bend(rider, 0.08 + 0.14 * rise);
-    rider.look(lerpV(STIRRUP.localToWorld(V(0, 0, 0)), V(0.2, 1.7, 2.6), rise), 0.7);
+    rider.reachTo('L', STIRRUP.localToWorld(V(-0.05, 0.24, 0.0)), { part: 'fist', curl: 0.85, dir: V(0, 1, 0), palm: V(1, 0, 0) });
+    rider.touch('fist.L', STIRRUP, V(-0.05, 0.24, 0.0));
+    M.bend(rider, 0.06 + 0.1 * rise);
+    rider.look(lerpV(STIRRUP.localToWorld(V(0, 0, 0)), V(0.2, 1.7, 1.6), rise), 0.7);
     face(rider, 'effort', 0.75);
     const lk = lerpV(STIRRUP.localToWorld(V(0, 0.03, 0)), BOOT.localToWorld(V(0, 0.05, 0)), 0.55);
     const back = E.out(clamp01((t - C(1)) / Math.max(0.8, LE(1) - C(1))));
-    cam(t, C(1), C(2), lerpV(V(0.62, 0.44, 0.62), V(0.82, 0.72, 1.25), back), lerpV(V(0.7, 0.6, 1.0), V(0.9, 0.85, 1.35), back),
-      lk, lerpV(lk.clone(), V(0.06, 1.25, -0.9), back * 0.75), 40, { focus: lerp(0.55, 1.6, back), hand: 0.8 }); }],
+    cam(t, C(1), C(2), lerpV(V(0.58, 0.46, 0.86), V(0.85, 0.8, 1.6), back), lerpV(V(0.7, 0.66, 1.3), V(0.95, 0.9, 1.75), back),
+      lk, lerpV(lk.clone(), V(0.0, 1.2, 0.2), back * 0.8), 40, { focus: lerp(0.55, 1.6, back), hand: 0.8 }); }],
 
   // 3. STATUS TAKES OVER. The heel again, now on a richly dressed figure, with Lorrie presenting it.
   [C(2), (t) => {
     HIDE(); court.root.visible = lorrie.root.visible = true;
     const pull = E.out(clamp01((t - C(2)) / 1.15));
-    M.stand(court, 0.05, -0.72, PI - 0.5, t, { hands: true, glance: false, k: 5 });
-    COURT.position.copy(court.local(-0.06, 0.001, 0.16)); COURT.rotation.set(0, 0.5, 0);
-    M.stand(lorrie, 1.05, 0.1, -2.35, t, { hands: false, glance: false, k: 3 });
+    // the court figure faces us; her shoe is worn, so it sits under her own right foot (a fixed offset
+    // from her body, not read back off her pose: reading it back gave a matrix a frame out of date)
+    M.stand(court, 0.0, 0.28, 0.25, t, { hands: true, glance: false, k: 5 });
+    COURT.position.copy(court.root.position).add(V(0.12, 0.001, 0.1)); COURT.rotation.set(0, 0.55, 0);
+    M.stand(lorrie, 1.0, 0.05, -0.35, t, { hands: false, glance: false, k: 3 });
     life.gesture(lorrie, t, 'point', Wd(2, 6), { at: COURT.localToWorld(V(0, 0.06, 0)), hold: 1.1 });
     lorrie.look(COURT.localToWorld(V(0, 0.12, 0)), 0.6);
     face(lorrie, 'happy', 0.75); face(court, 'smug', 0.9);
     court.look(lerpV(COURT.localToWorld(V(0, 0.2, 0)), S.cam.position.clone(), 0.5), 0.7);
     const heel = heelWorld(COURT);
-    cam(t, C(2), C(3), lerpV(heel.clone().add(V(0.26, 0.09, 0.22)), V(1.3, 1.5, 2.4), pull),
-      lerpV(heel.clone().add(V(0.3, 0.16, 0.3)), V(1.15, 1.4, 2.1), pull),
-      lerpV(heel, V(0.1, 0.95, -0.7), pull), lerpV(heel.clone(), V(0.2, 1.0, -0.3), pull), 42,
+    cam(t, C(2), C(3), lerpV(heel.clone().add(V(0.26, 0.1, 0.26)), V(1.3, 1.55, 2.5), pull),
+      lerpV(heel.clone().add(V(0.3, 0.16, 0.34)), V(1.15, 1.45, 2.2), pull),
+      lerpV(heel, V(0.0, 0.95, 0.2), pull), lerpV(heel.clone(), V(0.1, 1.0, 0.3), pull), 42,
       { focus: lerp(0.4, 2.4, pull) }); }],
 
   // 4. EUROPEAN COURT. The red heel turned to the lens in a dramatised tableau. "By the late 1600s..."
   [C(3), (t) => {
     HIDE(); court.root.visible = true;
-    M.stand(court, 0.0, -0.6, PI - 0.25, t, { hands: true, glance: false, k: 4 });
-    COURT.position.copy(court.local(0.02, 0.001, 0.2)); COURT.rotation.set(0, 0.5, 0);
+    M.stand(court, 0.0, 0.24, 0.15, t, { hands: true, glance: false, k: 4 });
+    COURT.position.copy(court.root.position).add(V(0.13, 0.001, 0.13)); COURT.rotation.set(0, 0.5, 0);
     const turn = E.sio(ss(T.heelTurn, T.heelTurn + 1.1, t));          // the heel comes round as she says "red heels"
     COURT.rotation.y = 0.5 + turn * 0.85;
     court.look(lerpV(COURT.localToWorld(V(0, 0.12, 0)), S.cam.position.clone(), turn * 0.65), 0.8);
@@ -133,16 +138,16 @@ const SHOTS = [
     const heel = heelWorld(COURT);
     const u = E.out(clamp01((t - C(3)) / Math.max(0.9, T.heelTurn - C(3))));
     const down = ss(T.heelTurn - 0.6, T.heelTurn + 0.8, t);
-    cam(t, C(3), C(4), lerpV(V(0.85, 1.45, 2.2), V(0.62, 0.62, 1.15), u), lerpV(V(0.8, 1.4, 2.15), V(0.72, 0.75, 1.25), u),
-      lerpV(V(0.0, 1.15, -0.55), heel.clone(), down), V(0.0, 1.0, -0.45), 42, { focus: lerp(2.2, 0.5, down) }); }],
+    cam(t, C(3), C(4), lerpV(V(0.85, 1.5, 2.2), V(0.6, 0.7, 1.15), u), lerpV(V(0.8, 1.45, 2.15), V(0.7, 0.8, 1.25), u),
+      lerpV(V(0.0, 1.15, 0.3), heel.clone(), down), V(0.0, 1.0, 0.35), 42, { focus: lerp(2.2, 0.5, down) }); }],
 
   // 5. FASHION FLIPS. Lorrie turns the two-sided display. "Then the fashion split."
   [C(4), (t) => {
     HIDE(); lorrie.root.visible = true; BOARD.visible = true;
-    BOARD.position.set(0.0, 0, 0.15);
+    BOARD.position.set(0.0, 0, 0.55);
     const spin = E.sio(ss(T.spin, T.spinEnd, t));
     BOARD.rotation.y = -1.0 + spin * PI * 0.95;
-    M.stand(lorrie, 0.82, 0.62, -2.55, t, { hands: false, glance: false, k: 6 });
+    M.stand(lorrie, 0.72, 0.42, -0.5, t, { hands: false, glance: false, k: 6 });
     const edgeR = (BOARD.updateMatrixWorld(true), BOARD.localToWorld(V(0.3, 1.3, 0)));
     const edgeL = BOARD.localToWorld(V(-0.32, 1.32, 0));
     lorrie.reachTo('R', edgeR, { part: 'fist', curl: 0.85, dir: V(-1, 0, 0), palm: V(0, 0, 1) });
@@ -151,12 +156,12 @@ const SHOTS = [
     lorrie.look(BOARD.localToWorld(V(0, 0.75, 0)), 0.7);
     face(lorrie, 'happy', 0.6); faceOn(lorrie, t, 'smug', Wd(4, 18), { hold: 1.0 });
     cam(t, C(4), C(5), lerpV(V(1.45, 1.5, 2.15), V(1.15, 1.45, 1.8), E.out(clamp01((t - C(4)) / 1.2))), V(1.05, 1.42, 1.7),
-      V(0.05, 0.95, 0.1), V(0.05, 0.9, 0.12), 40, { focus: 1.4 }); }],
+      V(0.05, 0.95, 0.55), V(0.05, 0.9, 0.57), 40, { focus: 1.4 }); }],
 
   // 6. PAYOFF. The heel up beside the boot, then straight to the lens. "So heels weren't born as women's fashion..."
   [C(5), (t) => {
     HIDE(); lorrie.root.visible = true;
-    M.stand(lorrie, 0.88, 0.25, -2.4, t, { hands: false, glance: false, k: 7 });
+    M.stand(lorrie, 0.85, 0.15, -0.15, t, { hands: false, glance: false, k: 7 });
     const lift = E.sio(ss(T.lift, T.lift + 0.9, t));
     if (lift > 0.02) {
       // she takes the shoe off its plinth and brings it up beside the boot: the heel goes to a point at
@@ -170,13 +175,14 @@ const SHOTS = [
     if (lens > 0.4) lorrie.eyes(S.cam.position.clone());
     face(lorrie, 'happy', 0.6); faceOn(lorrie, t, 'smug', T.lens + 0.25, { hold: 1.5 });
     const heel = heelWorld(STILETTO);
-    cam(t, C(5), END, lerpV(V(1.5, 1.6, 2.65), V(1.28, 1.52, 2.1), E.out(clamp01((t - C(5)) / 2.2))), V(1.36, 1.55, 2.0),
+    cam(t, C(5), END, lerpV(V(1.45, 1.58, 2.45), V(1.2, 1.5, 1.9), E.out(clamp01((t - C(5)) / 2.2))), V(1.3, 1.55, 1.85),
       lerpV(V(0.6, 1.15, 0.1), heel.clone(), 0.35), V(0.62, 1.18, 0.0), 42, { focus: 1.5 }); }],
 ];
 
 // a real sound on every contact the story makes: shoes meeting the plinths, cloth, the board turning
+// the first one lands by 0.5 s: the hook rule (check.js HOOK) wants an event early
 const sfx = [
-  { t: Wd(0, 2), kind: 'cloth_flop' },
+  { t: 0.18, kind: 'cloth_flop' },
   { t: T.intoStirrup + 0.5, kind: 'wood_knock' },
   { t: T.stand, kind: 'rope_creak' },
   { t: C(2) + 0.03, kind: 'whoosh' },
