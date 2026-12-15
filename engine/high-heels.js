@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { makeStage, V, E, ss, clamp01, lerp, lerpV } from './stage.js';
 import { makeMoves } from './moves.js';
 import * as life from './life.js';
-import { phMat, std, tbox, rbox, windowAt } from './street.js';
+import { phMat, std, tbox, rbox, cyl, windowAt } from './street.js';
 import { TIMING } from '../shorts/high-heels/timing.js';
 import LOOK from '../shorts/high-heels/look.js';
 
