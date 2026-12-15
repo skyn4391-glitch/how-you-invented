@@ -21,7 +21,7 @@ Needs piper-tts (pip install piper-tts) and ffmpeg; the voice model is downloade
 """
 import os as _os, sys as _sys, subprocess as _sp
 if _os.name == 'nt' and not _sys.flags.utf8_mode: _sys.exit(_sp.call([_sys.executable, '-X', 'utf8', *_sys.argv]))
-import json, re, shutil, subprocess, sys, tempfile, pathlib
+import json, os, re, shutil, subprocess, sys, tempfile, pathlib
 
 LEAD = 0.08          # the hits start talking by 0.10 s; voice_elevenlabs.py uses the same
 GAP = 0.22          # a breath between lines
