@@ -89,24 +89,25 @@ function heel(h, taper, mat, back = -0.075, fore = 0.03) {
   g.position.set(0, h / 2, back + fore / 2);
   g.scale.set(1.25, 1, 1.05); g.castShadow = true; return g;
 }
-// the upper: a closed domed shell over the foot (a closed half-sphere, so you never see through it),
-// plus a boot's shaft round the calf with its mouth capped by a ring
+// the upper: a closed domed shell over the foot (a lathe whose profile starts and ends on its own axis,
+// so the surface is sealed all the way round: a half-sphere leaves an open rim you can see through),
+// plus a boot's shaft round the calf with its mouth capped
 function upper(L, W, H, mat, o = {}) {
   const g = new THREE.Group();
-  const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 26, 16, 0, PI * 2, 0, PI * 0.5), mat);
-  shell.scale.set(W * 0.52, H, L * 0.4); shell.position.set(0, 0.012, L * 0.06); shell.castShadow = true; g.add(shell);
-  // the dome is a half sphere, so its underside is an open rim: a cap at sole level closes it
-  const cap = new THREE.Mesh(new THREE.CircleGeometry(1, 26), mat);
-  cap.rotation.x = PI / 2; cap.scale.set(W * 0.52, L * 0.4, 1); cap.position.set(0, 0.012, L * 0.06); g.add(cap);
+  // profile: sole rim -> up the side -> shoulder -> closed over the top, ending on the axis
+  const prof = [[0, 0.002], [0.94, 0.002], [1.0, 0.3], [0.86, 0.72], [0.45, 0.95], [0, 1.0]]
+    .map(([r, y]) => new THREE.Vector2(r, y * (H + 0.004)));
+  const shell = new THREE.Mesh(new THREE.LatheGeometry(prof, 28), mat);
+  shell.scale.set(W * 0.52, 1, L * 0.4); shell.position.set(0, 0.008, L * 0.06); shell.castShadow = true; g.add(shell);
   if (o.shaft) {
-    // a plain cylinder is open at both ends: close the top with a disc and a rolled rim
+    // a plain cylinder is open at both ends: a rolled rim and a disc close the top
     const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.078, o.shaft, 20), mat);
     sh.position.set(0, 0.05 + o.shaft / 2, -L * 0.06); sh.castShadow = true; g.add(sh);
     const band = new THREE.Mesh(new THREE.TorusGeometry(0.064, 0.009, 8, 24), mat);
     band.rotation.x = PI / 2; band.position.set(0, 0.05 + o.shaft, -L * 0.06); g.add(band);
-    const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.058, 22),
+    const mouth = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.012, 22),
       std({ color: '#2a2b2f', roughness: 0.95 }));
-    mouth.rotation.x = -PI / 2; mouth.position.set(0, 0.05 + o.shaft - 0.008, -L * 0.06); g.add(mouth);
+    mouth.position.set(0, 0.05 + o.shaft - 0.004, -L * 0.06); g.add(mouth);
   }
   return g;
 }
