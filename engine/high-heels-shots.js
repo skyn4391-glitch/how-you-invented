@@ -73,8 +73,9 @@ const SHOTS = [
   // 2. THE RIDING TOOL. The boot goes into the stirrup and she rises on it. "Around the 10th century..."
   [C(1), (t) => {
     HIDE(); rider.root.visible = true; STIRRUP.visible = true;
-    STIRRUP.position.set(0.02, 0.62, 0.08);
-    // facing us, well clear of the plinths; the stirrup is in front of her, on the floor beside her foot
+    // the stirrup hangs off her RIGHT side (her right is -x, since she faces us with ry 0), at thigh
+    // height: reaching down in front of her crossed her own torso, which is what SELF measures
+    STIRRUP.position.set(-0.34, 0.72, 0.18);
     M.stand(rider, 0.02, 0.25, 0, t, { hands: false, glance: false, k: 2 });
     // the boot comes down from beside her hip into the stirrup, then rises with her
     const put = E.sio(ss(T.intoStirrup, T.inStirrup, t)), rise = E.sio(ss(T.stand, LE(1) - 0.2, t));
@@ -82,20 +83,21 @@ const SHOTS = [
     if (put < 1) {
       // she carries the boot to the stirrup: her hand is posed at the boot's destination, then the boot's
       // heel goes into that hand, so the two meet exactly instead of each seeking the other's old spot
-      const aim = lerpV(rider.wp('spine05').add(rider.toWorldDir(0.05, -0.12, 0.26)), STIRRUP.localToWorld(V(0, 0.02, 0)), put);
+      const aim = lerpV(rider.wp('spine05').add(rider.toWorldDir(-0.2, -0.14, 0.24)), STIRRUP.localToWorld(V(0, 0.02, 0)), put);
       presentShoe(rider, BOOT, 'R', aim, { x: put * PI * 0.55, y: 0.2, z: 0 });
+      rider.reachTo('L', rider.wp('spine03').add(rider.toWorldDir(0.3, 0.02, 0.16)), { part: 'fist', curl: 0.7, palm: V(0, 0, 1) });
     } else {
-      // she settles the boot in, then holds the stirrup's leather with both hands, not invisible reins
+      // she settles the boot in, then rests her right hand on the stirrup leather
       const inStirrup = STIRRUP.localToWorld(V(0, -0.055, 0));
       BOOT.rotation.set(PI * 0.55, 0.2, 0);
       BOOT.position.copy(inStirrup); BOOT.updateMatrixWorld(true);
-      rider.reachTo('R', STIRRUP.localToWorld(V(0.05, 0.17, 0.0)), { part: 'fist', curl: 0.8, dir: V(0, 1, 0), palm: V(-1, 0, 0) });
-      rider.touch('fist.R', STIRRUP, V(0.05, 0.17, 0.0));
+      rider.reachTo('R', STIRRUP.localToWorld(V(0.02, 0.2, 0.0)), { part: 'fist', curl: 0.8, dir: V(0, 1, 0), palm: V(1, 0, 0) });
+      rider.touch('fist.R', STIRRUP, V(0.02, 0.2, 0.0));
+      // her left hand stays on her own hip, not across her chest
+      rider.reachTo('L', rider.wp('pelvis.L').add(rider.toWorldDir(0.14, 0.12, 0.0)), { part: 'palm', curl: 0.3, palm: V(1, 0, 0) });
     }
     BOOT.position.y += rise * 0.12;
     BOOT.updateMatrixWorld(true);
-    rider.reachTo('L', STIRRUP.localToWorld(V(-0.05, 0.22, 0.0)), { part: 'fist', curl: 0.85, dir: V(0, 1, 0), palm: V(1, 0, 0) });
-    rider.touch('fist.L', STIRRUP, V(-0.05, 0.22, 0.0));
     M.bend(rider, 0.06 + 0.1 * rise);
     rider.look(lerpV(STIRRUP.localToWorld(V(0, 0, 0)), V(0.2, 1.7, 1.6), rise), 0.7);
     face(rider, 'effort', 0.75);
