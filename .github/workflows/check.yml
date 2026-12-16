@@ -13,7 +13,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   script:
@@ -106,6 +106,27 @@ jobs:
           mkdir -p ../out
           node run.mjs high-heels.html check ../out/check.json 0.2 || true
           python ../scripts/summarise_check.py ../out/check.json
+
+      - name: A contact sheet of every shot
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet Pillow
+          mkdir -p shorts/high-heels/out
+          # one row per shot (start, middle, end), four shots a sheet: the frames become part of the
+          # repository, so they can be looked at in the app as well as downloaded
+          python scripts/shotsheet.py out/st
+          cp out/st/shots_*.jpg shorts/high-heels/out/ || true
+          ls -l shorts/high-heels/out/
+
+      - name: Commit the sheet
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shorts/high-heels/out/*.jpg
+          if git diff --cached --quiet; then echo "no sheet to commit"; exit 0; fi
+          git commit -m "Contact sheet of the high-heels shots (CI)"
+          git push || echo "(push skipped: the branch moved on)"
 
       - uses: actions/upload-artifact@v4
         if: always()
