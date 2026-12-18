@@ -10,6 +10,17 @@ const { S, M, life, lorrie, rider, court, BOOT, COURT, STILETTO, BOARD, STIRRUP,
 const { L, LE, Wd, WdE, C, END } = S.clock(TIMING);
 const cam = (t, t0, t1, p0, p1, l0, l1, fov = 40, o = {}) => { const u = E.sio(clamp01((t - t0) / Math.max(0.01, t1 - t0)));
   S.camAt(t, lerpV(p0, p1, u), lerpV(l0, l1, u), fov, o); };
+// A figure held in frame from head to knees, with room for a prop beside her. The first pass framed at
+// 1.2 m, which cropped everyone at the shoulders; a phone screen is 9:16, so a standing person needs
+// about 3 m and a 40-44 degree lens to read. `side` slides the camera round, `push` moves it in.
+function figureCam(t, t0, t1, P, o = {}) {
+  const k = P.height / 1.72, eye = P.wp('head').add(V(0, -0.12 * k, 0));
+  const back = o.back ?? 3.1, up = o.up ?? 0.1, side = o.side ?? 0.35, fov = o.fov ?? 42;
+  const u = E.sio(clamp01((t - t0) / Math.max(0.01, t1 - t0))), push = (o.push ?? 0) * u;
+  const pos = eye.clone().add(V(side + (o.sideTo ?? side), up, back - push));
+  const look = (o.look || eye.clone().add(V(0, -0.28 * k, 0)));
+  S.camAt(t, pos, look, fov, { focus: o.focus ?? 3.0, hand: o.hand ?? 1 });
+}
 const HIDE = () => { for (const P of [lorrie, rider, court]) P.root.visible = false;
   BOARD.visible = STIRRUP.visible = false; };
 
@@ -66,9 +77,8 @@ const SHOTS = [
     if (t > T.turn + 0.3) lorrie.eyes(S.cam.position.clone());
     face(lorrie, 'happy', 0.6); faceOn(lorrie, t, 'smug', T.turn + 0.2, { hold: 1.1 });
     const u = E.out(clamp01(t / Math.max(0.5, C(1))));
-    const heel = heelWorld(STILETTO);
-    cam(t, 0, C(1), lerpV(V(1.5, 1.62, 2.5), V(1.15, 1.5, 1.75), u), lerpV(V(1.1, 1.58, 2.05), V(0.82, 1.42, 1.5), u),
-      heel.clone().add(V(0.05, 0.06, 0.05)), heel.clone(), 42, { focus: 1.2 }); }],
+    // whole figure, plinths in frame behind her, a slow push in as she lowers the shoe
+    figureCam(t, 0, C(1), lorrie, { back: 3.6, push: 0.7, side: 0.5, sideTo: 0.2, up: 0.06, focus: 3.2 }); }],
 
   // 2. THE RIDING TOOL. The boot goes into the stirrup and she rises on it. "Around the 10th century..."
   [C(1), (t) => {
@@ -103,8 +113,10 @@ const SHOTS = [
     face(rider, 'effort', 0.75);
     const lk = lerpV(STIRRUP.localToWorld(V(0, 0.03, 0)), BOOT.localToWorld(V(0, 0.05, 0)), 0.55);
     const back = E.out(clamp01((t - C(1)) / Math.max(0.8, LE(1) - C(1))));
-    cam(t, C(1), C(2), lerpV(V(0.58, 0.46, 0.86), V(0.85, 0.8, 1.6), back), lerpV(V(0.7, 0.66, 1.3), V(0.95, 0.9, 1.75), back),
-      lk, lerpV(lk.clone(), V(0.0, 1.2, 0.2), back * 0.8), 40, { focus: lerp(0.55, 1.6, back), hand: 0.8 }); }],
+    // start tight on the stirrup and the boot, then pull back to the rider from head to knees
+    const far = rider.wp('head').add(V(-0.5, -0.6, 3.3)), farLook = rider.wp('spine03').add(V(-0.1, -0.05, 0.1));
+    cam(t, C(1), C(2), lerpV(V(0.7, 0.5, 1.0), far, back), lerpV(V(0.84, 0.68, 1.4), farLook, back),
+      lk, lerpV(lk.clone(), farLook, back), 40, { focus: lerp(0.6, 3.2, back), hand: 0.8 }); }],
 
   // 3. STATUS TAKES OVER. The heel again, now on a richly dressed figure, with Lorrie presenting it.
   [C(2), (t) => {
@@ -120,10 +132,11 @@ const SHOTS = [
     face(lorrie, 'happy', 0.75); face(court, 'smug', 0.9);
     court.look(lerpV(COURT.localToWorld(V(0, 0.2, 0)), S.cam.position.clone(), 0.5), 0.7);
     const heel = heelWorld(COURT);
-    cam(t, C(2), C(3), lerpV(heel.clone().add(V(0.26, 0.1, 0.26)), V(1.3, 1.55, 2.5), pull),
-      lerpV(heel.clone().add(V(0.3, 0.16, 0.34)), V(1.15, 1.45, 2.2), pull),
-      lerpV(heel, V(0.0, 0.95, 0.2), pull), lerpV(heel.clone(), V(0.1, 1.0, 0.3), pull), 42,
-      { focus: lerp(0.4, 2.4, pull) }); }],
+    // the match cut: the heel fills the frame, then we pull back to her and Lorrie presenting it
+    const far = court.wp('head').add(V(1.1, -0.5, 3.0)), farLook = court.wp('spine03').add(V(-0.05, -0.1, 0));
+    cam(t, C(2), C(3), lerpV(heel.clone().add(V(0.28, 0.14, 0.3)), far, pull), lerpV(heel.clone().add(V(0.34, 0.2, 0.4)), far, pull),
+      lerpV(heel, farLook, pull), lerpV(heel.clone(), farLook.clone(), pull), 42,
+      { focus: lerp(0.4, 3.0, pull) }); }],
 
   // 4. EUROPEAN COURT. The red heel turned to the lens in a dramatised tableau. "By the late 1600s..."
   [C(3), (t) => {
@@ -137,8 +150,11 @@ const SHOTS = [
     const heel = heelWorld(COURT);
     const u = E.out(clamp01((t - C(3)) / Math.max(0.9, T.heelTurn - C(3))));
     const down = ss(T.heelTurn - 0.6, T.heelTurn + 0.8, t);
-    cam(t, C(3), C(4), lerpV(V(0.85, 1.5, 2.2), V(0.6, 0.7, 1.15), u), lerpV(V(0.8, 1.45, 2.15), V(0.7, 0.8, 1.25), u),
-      lerpV(V(0.0, 1.15, 0.3), heel.clone(), down), V(0.0, 1.0, 0.35), 42, { focus: lerp(2.2, 0.5, down) }); }],
+    // open on her head to knees, then drop to the red heel as she says it
+    const far = court.wp('head').add(V(0.45, -0.45, 2.9)), farLook = court.wp('spine03').add(V(0, -0.08, 0));
+    cam(t, C(3), C(4), lerpV(V(0.9, 1.5, 2.9), V(0.55, 0.5, 1.0), u), lerpV(V(0.95, 1.45, 2.95), V(0.65, 0.62, 1.1), u),
+      lerpV(farLook.clone(), heel.clone(), down), lerpV(farLook.clone(), heel.clone().add(V(0, 0.02, 0)), down), 42,
+      { focus: lerp(1.0, 0.5, down) }); }],
 
   // 5. FASHION FLIPS. Lorrie turns the two-sided display. "Then the fashion split."
   [C(4), (t) => {
@@ -156,8 +172,9 @@ const SHOTS = [
     life.gesture(lorrie, t, 'palms', T.spin - 0.2, { hold: 2.2 });
     lorrie.look(BOARD.localToWorld(V(0, 0.75, 0)), 0.7);
     face(lorrie, 'happy', 0.6); faceOn(lorrie, t, 'smug', Wd(4, 18), { hold: 1.0 });
-    cam(t, C(4), C(5), lerpV(V(1.5, 1.5, 2.3), V(1.2, 1.45, 1.9), E.out(clamp01((t - C(4)) / 1.2))), V(1.1, 1.42, 1.8),
-      V(0.1, 0.95, 0.6), V(0.1, 0.9, 0.62), 40, { focus: 1.4 }); }],
+    // whole figure and the board together, pushing in on the turn
+    const m = E.out(clamp01((t - C(4)) / 1.4));
+    S.camAt(t, V(1.6 - 0.3 * m, 1.6 - 0.08 * m, 3.4 - 0.7 * m), V(0.42, 1.16, 0.56), 42, { focus: 2.4, hand: 1 }); }],
 
   // 6. PAYOFF. The heel up beside the boot, then straight to the lens. "So heels weren't born as women's fashion..."
   [C(5), (t) => {
@@ -173,9 +190,10 @@ const SHOTS = [
     lorrie.look(lerpV(STILETTO.localToWorld(V(0, 0.14, 0)), S.cam.position.clone(), 0.4 + 0.6 * lens), 0.85);
     if (lens > 0.4) lorrie.eyes(S.cam.position.clone());
     face(lorrie, 'happy', 0.6); faceOn(lorrie, t, 'smug', T.lens + 0.25, { hold: 1.5 });
-    const heel = heelWorld(STILETTO);
-    cam(t, C(5), END, lerpV(V(1.45, 1.58, 2.45), V(1.2, 1.5, 1.9), E.out(clamp01((t - C(5)) / 2.2))), V(1.3, 1.55, 1.85),
-      lerpV(V(0.6, 1.15, 0.1), heel.clone(), 0.35), V(0.62, 1.18, 0.0), 42, { focus: 1.5 }); }],
+    // start on her, then move up to the lens for the question
+    const u6 = E.out(clamp01((t - C(5)) / 2.2)), eye = lorrie.wp('head').add(V(0, -0.1, 0));
+    S.camAt(t, V(1.45 - 0.5 * u6, 1.58 - 0.18 * u6, 2.9 - 1.2 * u6), eye.clone().lerp(S.cam.position.clone(), 0.1 + 0.55 * u6),
+      42, { focus: 2.4 - 1.4 * u6, hand: 1 }); }],
 ];
 
 // a real sound on every contact the story makes: shoes meeting the plinths, cloth, the board turning
