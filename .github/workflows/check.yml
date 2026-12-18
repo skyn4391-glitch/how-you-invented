@@ -118,14 +118,23 @@ jobs:
           cp out/st/shots_*.jpg shorts/high-heels/out/ || true
           ls -l shorts/high-heels/out/
 
-      - name: Commit the sheet
+      - name: The cast, side by side
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet Pillow
+          # full-length body and face for every person in the look, in its own grade: the skill's own
+          # lineup.py, so the cast can be checked before the film is rendered
+          python scripts/lineup.py shorts/high-heels
+          ls -l shorts/high-heels/out/lineup.jpg
+
+      - name: Commit the sheet and lineup
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add shorts/high-heels/out/*.jpg
           if git diff --cached --quiet; then echo "no sheet to commit"; exit 0; fi
-          git commit -m "Contact sheet of the high-heels shots (CI)"
+          git commit -m "Contact sheet and cast lineup of the high-heels shots (CI)"
           git push || echo "(push skipped: the branch moved on)"
 
       - uses: actions/upload-artifact@v4
