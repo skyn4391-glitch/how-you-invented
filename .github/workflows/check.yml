@@ -41,19 +41,20 @@ jobs:
           # "So you ..." fixes, three physical failures, 120-140 words). That is the format the
           # skill was measured on, not the only one a Short can use. A Short written differently
           # is listed here and checked by scripts/check_pacing.py instead.
-          # shorts/high-heels is a LorrieEX history explainer: no ladder at all.
-          LADDER_EXEMPT="high-heels curtain"
+          # shorts/high-heels is a LorrieEX history explainer: no ladder at all. A Short written other than
+          # the ladder (high-heels, the curtain's history explainer) copies its script from this format, not from
+          # the skill's own; list it here and it is checked by scripts/check_pacing.py instead.
           fail=0
           for d in shorts/*/; do
             if [ ! -f "$d/script.txt" ]; then continue; fi
-            name=$(basename "$d")
             echo "===== $d"
-            if [ "$name" = "$LADDER_EXEMPT" ]; then
-              echo "(not the ladder format: pacing only)"
-              python scripts/check_pacing.py "$d" || fail=1
-            else
-              python scripts/check_script.py "$d" || fail=1
-            fi
+            case "$d" in
+              shorts/high-heels/|shorts/curtain/)
+                echo "(not the ladder format: pacing only)"
+                python scripts/check_pacing.py "$d" || fail=1 ;;
+              *)
+                python scripts/check_script.py "$d" || fail=1 ;;
+            esac
           done
           exit $fail
 
