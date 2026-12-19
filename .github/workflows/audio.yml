@@ -69,20 +69,20 @@ jobs:
           set -euo pipefail
           d="shorts/${{ steps.cfg.outputs.short }}"
           w="$d/sfxhunt"
-          # A curtain's sounds are cloth and fittings: the drape and the slap of heavy fabric, the rumble of a
-          # curtain running on a rod, iron rings on metal, a dried hide cracking, leather pegs. Plainer words beat
-          # descriptions of the action (scripts/sfx_hunt.py says so in its own docstring).
-          python scripts/sfx_hunt.py "$w" curtain_draw   "curtain slide" "curtain pull" "cloth slide"
-          python scripts/sfx_hunt.py "$w" curtain_close  "curtain close" "cloth heavy" "fabric drop"
-          python scripts/sfx_hunt.py "$w" rings_slide    "metal rings" "curtain rings" "chain slide"
-          python scripts/sfx_hunt.py "$w" dry_crack      "leather creak" "dry crack" "wood crack"
-          python scripts/sfx_hunt.py "$w" leather_move   "leather move" "cloth grab" "fabric rustle"
-          python scripts/sfx_hunt.py "$w" fabric_touch   "cloth touch" "fabric hand" "hand on fabric"
-          python scripts/sfx_hunt.py "$w" wood_knock     "wood knock" "wooden peg" "stick tap"
-          python scripts/sfx_hunt.py "$w" metal_clank    "metal clank" "iron tap" "small metal hit"
-          python scripts/sfx_hunt.py "$w" cloth_flop     "cloth flop" "fabric wave" "blanket"
-          # a music bed: an even, loopable track under the whole Short
-          python scripts/sfx_hunt.py "$w" music_bed      "music loop" "background music" "documentary music"
+          # A curtain's sounds are cloth and fittings. The first hunt picked clean recordings that were the wrong
+          # thing (a coin bag for "curtain close", a snare for "dry crack", an arrow for "rings on a rod"): the
+          # hunter ranks by how clean a recording is, not by what it is, so these queries name the thing itself.
+          python scripts/sfx_hunt.py "$w" curtain_draw   "curtain rail" "curtain pull" "sliding curtain"
+          python scripts/sfx_hunt.py "$w" curtain_close  "shower curtain" "curtain drop" "heavy curtain"
+          python scripts/sfx_hunt.py "$w" rings_slide    "curtain rings" "rings rattle" "metal slide"
+          python scripts/sfx_hunt.py "$w" dry_crack      "leather creak" "leather stretch" "dry hide"
+          python scripts/sfx_hunt.py "$w" leather_move   "leather movement" "fabric grab" "cloth rustle"
+          python scripts/sfx_hunt.py "$w" fabric_touch   "fabric touch" "cloth rub" "hand on cloth"
+          python scripts/sfx_hunt.py "$w" wood_knock     "wooden knock" "wood tap" "wood peg"
+          python scripts/sfx_hunt.py "$w" metal_clank    "metal clank" "iron rings" "metal ring clink"
+          python scripts/sfx_hunt.py "$w" cloth_flop     "cloth flop" "fabric flap" "cloth swish"
+          # a music bed: an even tune under the whole Short (the hunter rejects titles that say music, loop or song)
+          python scripts/sfx_hunt.py "$w" music_bed      "acoustic guitar" "folk tune" "calm piano"
 
       - name: Show the candidates
         run: python scripts/sfx_pick.py "shorts/${{ steps.cfg.outputs.short }}/sfxhunt" --list
@@ -120,6 +120,9 @@ jobs:
         run: |
           set -euo pipefail
           d="shorts/${{ steps.cfg.outputs.short }}"
+          # the cast and voice jobs push to main too: the first run's push was rejected ("the branch moved
+          # on") and the picks were left on the runner, so rebase onto the current tip first
+          git pull --rebase --autostash || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f "$d/sounds.json"
