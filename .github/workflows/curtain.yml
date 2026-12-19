@@ -8,10 +8,15 @@ name: curtain
 # The soundtrack is scripts/timeline_audio.py: a CC0 music bed fitted to the exact length, a real recording on
 # every beat, the narration on top with the bed ducked under it.
 #
-# Run it by hand (Actions -> curtain -> Run workflow) after short: curtain is set, or let the push that added it
-# start it. The MP4 lands on the release tagged `curtain-v1`, downloadable from the GitHub app on a phone.
+# Run it by hand (Actions -> curtain -> Run workflow), or push a change to shorts/curtain/RENDER (the phone
+# has no way to dispatch a workflow: a push is the button). The MP4 lands on the release tagged `curtain-v1`,
+# downloadable from the GitHub app.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'shorts/curtain/RENDER'
   workflow_dispatch:
     inputs:
       shards:
@@ -66,7 +71,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/piper
-          key: piper-${{ inputs.voice }}
+          key: piper-${{ inputs.voice || 'en_US-hfc_female-medium' }}
 
       - name: Word clock from the script text
         run: |
@@ -75,7 +80,7 @@ jobs:
           python scripts/check_pacing.py shorts/curtain
 
       - name: Demo narration
-        run: python scripts/voice_free_tts.py shorts/curtain --voice "${{ inputs.voice }}"
+        run: python scripts/voice_free_tts.py shorts/curtain --voice "${{ inputs.voice || 'en_US-hfc_female-medium' }}"
 
       - name: Put the cuts on the measured read
         run: |
@@ -184,7 +189,7 @@ jobs:
         id: plan
         run: |
           set -euo pipefail
-          python - "${{ inputs.shards }}" "${{ inputs.fps }}" "${{ inputs.smoke }}" <<'PY'
+          python - "${{ inputs.shards || '12' }}" "${{ inputs.fps || '30' }}" "${{ inputs.smoke || 'false' }}" <<'PY'
           import json, os, sys
           shards, fps, smoke = max(1, int(sys.argv[1])), float(sys.argv[2]), sys.argv[3] == 'true'
           d = json.load(open('out/events.json'))
@@ -230,7 +235,7 @@ jobs:
       - name: Render frames ${{ matrix.shard[0] }}-${{ matrix.shard[1] }}
         working-directory: engine
         env:
-          FPS: ${{ inputs.fps }}
+          FPS: ${{ inputs.fps || '30' }}
         run: |
           set -euo pipefail
           mkdir -p ../out
@@ -302,12 +307,12 @@ jobs:
           ls shorts/curtain/out/framecheck | head
 
       - name: Publish
-        if: inputs.release_tag != ''
+        if: inputs.release_tag != '' || github.event_name == 'push'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          tag="${{ inputs.release_tag }}"
+          tag="${{ inputs.release_tag || 'curtain-v1' }}"
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "How you invented the curtain" \
             --notes "The LorrieEX curtain Short, rendered by .github/workflows/curtain.yml from shorts/curtain. Narration is the free demo voice until the channel's own read replaces it."
           gh release upload "$tag" out/curtain.mp4 --clobber
