@@ -46,7 +46,9 @@ permissions:
 
 concurrency:
   group: curtain
-  cancel-in-progress: false
+  # a new RENDER push supersedes a film that is still rendering from older code: the first two runs rendered
+  # shots from before the hand-matrix fix, and letting all three queue would spend an hour on the old ones
+  cancel-in-progress: true
 
 jobs:
   prep:
