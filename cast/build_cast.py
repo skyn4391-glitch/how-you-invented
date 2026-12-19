@@ -46,16 +46,61 @@ def args():
 
 
 def install_pack(zip_path):
-    """Install an MPFB asset pack with MPFB's own installer, which knows every layout it ships in."""
+    """Install the MakeHuman system assets pack into MPFB's asset library.
+
+    MPFB 2.0.18 (the current release) has no AssetService.install_asset_pack_zip: that is the newer master
+    docs. So try it if it is there, then the operator, and otherwise unpack the pack into MPFB's user data
+    directory, which is one of the asset roots it searches. Fails loudly if no skin can be found afterwards.
+    """
+    import zipfile
     AssetService = dynamic_import("mpfb.services.assetservice", "AssetService")
     LocationService = dynamic_import("mpfb.services.locationservice", "LocationService")
     target = LocationService.get_user_data()
     print("installing", zip_path, "into", target)
-    ok, status, fixed, details = AssetService.install_asset_pack_zip(zip_path, target, "FIX")
-    print("pack install:", ok, status, "fixed" if fixed else "", details)
-    if not ok:
-        raise SystemExit(f"could not install the asset pack: {status}")
-    AssetService.update_all_asset_lists()
+    done = False
+    if hasattr(AssetService, "install_asset_pack_zip"):
+        ok, status, fixed, details = AssetService.install_asset_pack_zip(zip_path, target, "FIX")
+        print("pack install:", ok, status, "fixed" if fixed else "", details)
+        done = bool(ok)
+    if not done and hasattr(bpy.ops, "mpfb") and hasattr(bpy.ops.mpfb, "load_pack_from_zip_file"):
+        try:
+            bpy.ops.mpfb.load_pack_from_zip_file(filepath=zip_path)
+            done = True
+            print("pack installed with the load_pack_from_zip_file operator")
+        except Exception as e:                      # noqa: BLE001
+            print("load_pack_from_zip_file failed:", e)
+    if not done:
+        # unpack by hand: find the folder in the zip that holds the asset type dirs (skins/, eyes/, ...) and
+        # copy everything under it into MPFB's user data directory, which its asset roots include
+        with zipfile.ZipFile(zip_path) as z:
+            names = z.namelist()
+            kinds = ("skins/", "eyes/", "hair/", "clothes/", "eyebrows/", "eyelashes/", "teeth/", "tongue/")
+            base = None
+            for n in names:
+                for k in kinds:
+                    if n.endswith(k) or n.endswith(k[:-1]):
+                        b = n[:len(n) - len(k)]
+                        base = b if base is None or len(b) < len(base) else base
+            if base is None:
+                raise SystemExit("the asset pack holds no skins/ or eyes/ folder: " + ", ".join(names[:20]))
+            n_ok = 0
+            for n in names:
+                if not n.startswith(base) or n.endswith("/"):
+                    continue
+                dest = os.path.join(target, n[len(base):])
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                with z.open(n) as src, open(dest, "wb") as out:
+                    out.write(src.read())
+                n_ok += 1
+            print(f"unpacked {n_ok} files from '{base}' into {target}")
+    if hasattr(AssetService, "update_all_asset_lists"):
+        AssetService.update_all_asset_lists()
+    print("data roots:", AssetService.get_available_data_roots())
+    print("packs:", AssetService.get_pack_names() if hasattr(AssetService, "get_pack_names") else "(no pack list)")
+    skins = AssetService.list_mhmat_assets("skins") if hasattr(AssetService, "list_mhmat_assets") else []
+    print("skins found:", [os.path.basename(p) for p in skins][:12], "...")
+    if not skins:
+        raise SystemExit("no skins found after installing the pack: check the asset roots above")
 
 
 def enable_mpfb():
@@ -128,11 +173,34 @@ def main():
     LocationService = dynamic_import("mpfb.services.locationservice", "LocationService")
 
     print("data roots:", AssetService.get_available_data_roots())
-    if not AssetService.system_assets_pack_is_installed():
+    if hasattr(AssetService, "system_assets_pack_is_installed") and not AssetService.system_assets_pack_is_installed():
         raise SystemExit("the makehuman system assets pack is not installed: see .github/workflows/cast.yml")
-    print("asset packs:", AssetService.get_pack_names())
 
-    targets_root = LocationService.get_mpfb_data("targets")
+    def find_asset(fname, subdir):
+        """Locate one asset file by name, or None. MPFB 2.0.18 has no find_asset_absolute_path, so this also scans
+        the asset roots, which is the same search that function does."""
+        if hasattr(AssetService, "find_asset_absolute_path"):
+            p = AssetService.find_asset_absolute_path(fname, asset_subdir=subdir)
+            if p:
+                return p
+        for r in AssetService.get_available_data_roots():
+            p = os.path.join(r, subdir, fname)
+            if os.path.exists(p):
+                return p
+            for dirpath, _dirs, files in os.walk(os.path.join(r, subdir)):
+                if fname in files:
+                    return os.path.join(dirpath, fname)
+        return None
+
+    targets_root = None
+    if hasattr(LocationService, "get_mpfb_data"):
+        targets_root = LocationService.get_mpfb_data("targets")
+    else:
+        for r in AssetService.get_available_data_roots():
+            if os.path.isdir(os.path.join(r, "targets")):
+                targets_root = os.path.join(r, "targets")
+                break
+    print("targets:", targets_root)
     os.makedirs(out_dir, exist_ok=True)
     made = []
 
@@ -147,16 +215,27 @@ def main():
         basemesh = HumanService.create_human(macro_detail_dict=macro, feet_on_ground=True)
 
         for target_name, weight in who["face"]:
+            if not targets_root:
+                break
             path = os.path.join(targets_root, target_name + ".target.gz")
             if not os.path.exists(path):
-                print("  (no such target, skipped:", target_name + ")")
-                continue
+                # the system assets pack keeps targets in grouped folders (nose/, cheek/, eye/, chin/)
+                found = None
+                for dirpath, _dirs, files in os.walk(targets_root):
+                    if os.path.basename(target_name) + ".target.gz" in files and dirpath.endswith(os.path.dirname(target_name)):
+                        found = os.path.join(dirpath, os.path.basename(target_name) + ".target.gz")
+                        break
+                if found:
+                    path = found
+                else:
+                    print("  (no such target, skipped:", target_name + ")")
+                    continue
             try:
                 TargetService.load_target(basemesh, path, weight=weight)
             except Exception as e:                  # noqa: BLE001 - a missing target must not sink the build
                 print("  target failed", target_name, e)
 
-        skin = AssetService.find_asset_absolute_path(who["skin"] + ".mhmat", asset_subdir="skins")
+        skin = find_asset(who["skin"] + ".mhmat", "skins")
         if skin is None:
             raise SystemExit(f"no skin {who['skin']}.mhmat in the installed packs")
         HumanService.set_character_skin(skin, basemesh, skin_type="GAMEENGINE")
@@ -174,7 +253,7 @@ def main():
                                      ("hair", who["hair"] + ".mhclo", "Hair"),
                                      ("clothes", who["clothes"] + ".mhclo", "Clothes"),
                                      ("clothes", who["shoes"] + ".mhclo", "Clothes")]:
-            path = AssetService.find_asset_absolute_path(fname, asset_subdir=subdir)
+            path = find_asset(fname, subdir)
             if path is None:
                 print("  (missing asset, skipped:", subdir + "/" + fname + ")")
                 continue
