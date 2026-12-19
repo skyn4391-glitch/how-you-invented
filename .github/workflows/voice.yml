@@ -26,6 +26,7 @@ on:
     paths:
       - 'shorts/*/script.txt'
       - 'shorts/*/vo.txt'
+      - 'scripts/voice_free_tts.py'
       - '.github/workflows/voice.yml'
 
 permissions:
@@ -61,8 +62,9 @@ jobs:
             # looked for shorts/script.txt
             changed=$(git diff --name-only HEAD^ HEAD -- 'shorts/*/script.txt' 'shorts/*/vo.txt' | head -1 || true)
             short=$(printf '%s' "$changed" | cut -d/ -f2)
+            # another file (the voice script itself) leaves `short` empty: make the newest Short, the curtain
             echo "the push touched: ${changed:-nothing} -> ${short:-none}"
-            echo "short=${short:-high-heels}" >> "$GITHUB_OUTPUT"
+            echo "short=${short:-curtain}" >> "$GITHUB_OUTPUT"
             echo "voice=en_US-hfc_female-medium" >> "$GITHUB_OUTPUT"
           fi
 

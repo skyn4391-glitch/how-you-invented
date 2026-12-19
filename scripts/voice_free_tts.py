@@ -113,6 +113,22 @@ def main():
             print(f'  line {i + 1}: {t0:6.2f}-{t0 + d:6.2f} s  {len(ws):2d} words  {lines[i][:60]}')
 
         buf = buf[:int(total * SR)]
+        # The free voice reads slower than a conversation (a measured read of 2.83 words/s against the pacing
+        # floor of 3.0, which failed the curtain's first run). Speed the demo read up to the conversational
+        # rate every cut is paced to, and move the word times with it: a placeholder that reads too slowly
+        # is not worth having, because the cuts sit idle between words.
+        last_end = words[-1]['end']
+        rate = len(words) / max(1e-6, last_end - words[0]['start'])
+        TARGET = 3.4
+        if rate < TARGET:
+            f = min(1.45, TARGET / rate)
+            n2 = max(1, int(len(buf) / f))
+            idx = np.arange(n2) * f
+            i0 = np.floor(idx).astype(int); i1 = np.minimum(i0 + 1, len(buf) - 1); w = (idx - i0).astype(np.float32)
+            buf = buf[i0] * (1 - w) + buf[i1] * w
+            for x in words:
+                x['start'] = round(x['start'] / f, 3); x['end'] = round(x['end'] / f, 3)
+            print(f'  sped up the demo read x{f:.2f} ({rate:.2f} -> {len(words) / max(1e-6, words[-1]["end"] - words[0]["start"]):.2f} w/s)')
         pk = float(np.abs(buf).max())
         if pk > 0.98: buf *= 0.98 / pk
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-',
