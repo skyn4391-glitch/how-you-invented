@@ -1,0 +1,22 @@
+TITLE
+How You Invented the Curtain | LorrieEX #Shorts
+
+DESCRIPTION
+You want to block out the sun. The answer is a piece of cloth, and this is how it got there: a cured hide pegged
+over a cave mouth, wool on a rod and iron rings in a Roman room, then a great painted curtain on a rail in a
+seventeenth-century theatre. Lorrie follows the cloth from a hole in a rock to a window you can close.
+
+Historical scenes are dramatised reenactments, not archival footage. All on-screen people are adult women in the
+channel's cast (LorrieEX).
+
+Sources:
+- Wikipedia, "Curtain": https://en.wikipedia.org/wiki/Curtain
+  (medieval leather panels threaded on iron rods, later replaced by woven wool; portieres from Olynthus and Pompeii;
+  lined curtains with an uncoated face and a coated lining; theatre front curtains)
+
+DEMO VOICE: the narration in this Short is a free placeholder (Piper, en_US-hfc_female-medium), not the channel
+voice. Replace shorts/curtain/voice.wav and re-run timing.py --words before the Short is uploaded.
+
+SOUND CREDITS: the picks are CC0 except any CC BY one, listed in shorts/curtain/sounds.json.
+
+#Shorts #HowYouInvented #History #LorrieEX
