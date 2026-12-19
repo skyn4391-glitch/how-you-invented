@@ -45,6 +45,10 @@ console.log('LOG timing', JSON.stringify(Object.fromEntries(Object.entries(T).ma
 // missing.
 const ARM = 0.60;
 function handTo(P, side, cloth, gripLocal, o = {}) {
+  // the first check reported hands 2.5 m off the cloth: localToWorld reads matrixWorld, which had not been
+  // updated since the cloth was moved this frame (an earlier pass dropped HIDE.updateMatrixWorld), so the
+  // grip point was where the cloth used to be. Both matrices are fresh before anything is measured.
+  P.root.updateMatrixWorld(true); cloth.updateMatrixWorld(true);
   const sh = P.wp('upperarm01.' + side), tgt = cloth.localToWorld(gripLocal);
   const d = tgt.clone().sub(sh), dist = d.length(), L = Math.min(dist, ARM);
   P.reachTo(side, sh.clone().addScaledVector(d.normalize(), L), { part: 'fist', curl: o.curl ?? 0.82,
@@ -84,9 +88,12 @@ const SHOTS = [
     // shot, because the hands hold its upper corners from the first frame (an earlier pass grew it during the shot,
     // which dragged the corners out of her hands at the start)
     HIDE.position.set(0, 0.02, HIDE_Z);
-    HIDE.rotation.z = lerp(-0.12, 0.0, up);
+    // no tilt: a 0.12 rad roll took the low corner of the hide 6.7 cm under the ground (the checker's FLOOR at
+    // 0:05.2-0:08.8). The hide is pegged square and the motion comes from her hands instead.
+    HIDE.rotation.z = 0;
     HIDE.scale.setScalar(HIDE_S);
     HIDE.userData.cracks.visible = false; HIDE.userData.mat.color.set('#b08b5e');
+    HIDE.updateMatrixWorld(true);
     HIDE.updateMatrixWorld(true);
     // her right hand takes the corner on her own side (the hide's -x, since MakeHuman's +x is her left)
     handTo(cave, 'R', HIDE, HIDE_GRIP.left, { dir: V(-0.1, 0.35, 1).normalize(), palm: V(0, 0, 1) });

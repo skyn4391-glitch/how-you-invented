@@ -263,6 +263,9 @@ for (let i = 0; i < 2; i++) {
   c.position.set(i ? -TC_OPEN : TC_OPEN, TC_Y, TC_Z + i * 0.012); STAGE.add(c); TC_GROUPS.push(c);
 }
 const T_CURTAIN = TC_GROUPS[0], T_CURTAIN2 = TC_GROUPS[1];
+// the two halves are one object to the checker's GAP test (same assembly, sheet parts 2.5 cm apart in the middle
+// when open: it called the slit between them a fault). Give the far half its own assembly.
+T_CURTAIN2.userData.asm = true;
 STAGE.add(rod(9.2, RAIL_Y, TC_Z, 0.03, '#2b2118'));
 const setStageCurtain = (u) => { T_CURTAIN.position.x = lerp(TC_OPEN, TC_SHUT, u); T_CURTAIN2.position.x = -T_CURTAIN.position.x;
   T_CURTAIN.updateMatrixWorld(true); T_CURTAIN2.updateMatrixWorld(true); };
