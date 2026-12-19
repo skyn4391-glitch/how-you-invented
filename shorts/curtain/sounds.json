@@ -1,0 +1,112 @@
+{
+ "cloth_flop": {
+  "id": 518970,
+  "mp3": "https://cdn.freesound.org/previews/518/518970_5408716-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -6,
+  "lic": "by",
+  "user": "andersmmg",
+  "title": "Cloth Interaction"
+ },
+ "curtain_close": {
+  "id": 708206,
+  "mp3": "https://cdn.freesound.org/previews/708/708206_14710317-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "Kate_is_yellow",
+  "title": "Opening and Closing of Curtains: Plastic curtain rail, fast opening and closing, ruffle of fabric. Recorded with ZoomH6, with Rifle Microphone, EQ used to remove low frequencies sound."
+ },
+ "curtain_draw": {
+  "id": 708206,
+  "mp3": "https://cdn.freesound.org/previews/708/708206_14710317-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "Kate_is_yellow",
+  "title": "Opening and Closing of Curtains: Plastic curtain rail, fast opening and closing, ruffle of fabric. Recorded with ZoomH6, with Rifle Microphone, EQ used to remove low frequencies sound."
+ },
+ "dry_crack": {
+  "id": 266657,
+  "mp3": "https://cdn.freesound.org/previews/266/266657_670687-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -6,
+  "lic": "by",
+  "user": "Eelke",
+  "title": "leather handle"
+ },
+ "fabric_touch": {
+  "id": 275748,
+  "mp3": "https://cdn.freesound.org/previews/275/275748_4704144-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "joeboarder14",
+  "title": "Kung Fu Clothes Hits and Clothing Sounds.wav"
+ },
+ "leather_move": {
+  "id": 516224,
+  "mp3": "https://cdn.freesound.org/previews/516/516224_5408716-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -6,
+  "lic": "by",
+  "user": "andersmmg",
+  "title": "Fabric Interactions"
+ },
+ "metal_clank": {
+  "id": 795493,
+  "mp3": "https://cdn.freesound.org/previews/795/795493_3797507-hq.mp3",
+  "where": "hit",
+  "len": 0.12,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "Logicogonist",
+  "title": "trigger 1x"
+ },
+ "music_bed": {
+  "id": 31354,
+  "mp3": "https://cdn.freesound.org/previews/31/31354_95609-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -6,
+  "lic": "by",
+  "user": "UncleSigmund",
+  "title": "thump2.wav"
+ },
+ "rings_slide": {
+  "id": 254713,
+  "mp3": "https://cdn.freesound.org/previews/254/254713_4718812-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "GreekIrish",
+  "title": "Projector Button Push.wav"
+ },
+ "wood_knock": {
+  "id": 704935,
+  "mp3": "https://cdn.freesound.org/previews/704/704935_13867041-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -6,
+  "lic": "cc0",
+  "user": "AidanSounds",
+  "title": "Wooden Tap"
+ },
+ "_music": {
+  "id": 31354,
+  "mp3": "https://cdn.freesound.org/previews/31/31354_95609-hq.mp3",
+  "where": "hit",
+  "len": 6.0,
+  "gain": -22,
+  "lic": "by",
+  "user": "UncleSigmund",
+  "title": "thump2.wav"
+ }
+}
