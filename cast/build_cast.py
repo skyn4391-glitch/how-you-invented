@@ -52,6 +52,7 @@ def install_pack(zip_path):
     docs. So try it if it is there, then the operator, and otherwise unpack the pack into MPFB's user data
     directory, which is one of the asset roots it searches. Fails loudly if no skin can be found afterwards.
     """
+    import bpy
     import zipfile
     AssetService = dynamic_import("mpfb.services.assetservice", "AssetService")
     LocationService = dynamic_import("mpfb.services.locationservice", "LocationService")
