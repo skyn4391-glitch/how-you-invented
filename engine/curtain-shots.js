@@ -20,7 +20,7 @@ const { S, M, life, lorrie, cave, roman, theatre, MODERN, CAVE, ROMAN, STAGE,
   TC_W, TC_H, TC_Y, TC_OPEN, TC_SHUT, tGrip, setPanel, setStageCurtain, STAGE_FLOOR,
   TIMING, V, E, ss, clamp01, lerp, lerpV, PI } = K;
 const { L, LE, Wd, WdE, C, END } = S.clock(TIMING);
-const cam = (t, t0, t1, p0, p1, l0, l1, fov = 40, o = {}) => { const u = E.sio(clamp01((t - t0) / Math.max(0.01, t1 - t0)));
+const cam = (t, t0, t1, p0, p1, l0, l1, fov = 40, o = {}) => { const u = (o.ease || E.sio)(clamp01((t - t0) / Math.max(0.01, t1 - t0)));
   S.camAt(t, lerpV(p0, p1, u), lerpV(l0, l1, u), fov, o); };
 const HIDE_ALL = () => { for (const P of [lorrie, cave, roman, theatre]) P.root.visible = false;
   MODERN.visible = CAVE.visible = ROMAN.visible = STAGE.visible = false; };
@@ -60,7 +60,10 @@ const SHOTS = [
   // grip travels with its draw, x 0.375 -> -0.025 (0.47 m -> 0.56 m from the shoulder): one arm's stroke.
   [0, (t) => {
     HIDE_ALL(); MODERN.visible = true; lorrie.root.visible = true;
-    const pull = E.sio(ss(T.yank, T.shut, t));
+    // a yank, not a drift: the panel starts fast and eases out as it shuts, so the hook frame (frame 0 always,
+    // and the first second: the camera, the body and one sound must all move) is a real pull. An ease-in start
+    // gave 7 cm of camera and 14 cm of wrist in the first second, under the checker's 15 cm and 20 cm.
+    const pull = E.out(clamp01(t / Math.max(0.05, T.shut)));
     setPanel(lerp(PANEL.open, PANEL.shut, pull));
     M.stand(lorrie, 0.46, -1.55, 0.15, t, { hands: true, glance: false, k: 1, energy: 0.95 });
     M.bend(lorrie, -0.04 - 0.08 * pull);
@@ -69,7 +72,7 @@ const SHOTS = [
     face(lorrie, 'effort', 0.95); faceOn(lorrie, t, 'smug', T.shut + 0.05, { hold: 1.0 });
     const gap = V(lerp(-0.30, 0.04, pull), 1.5, WINZ + 0.22);
     cam(t, 0, C(1), V(0.66, 0.82, -0.7), V(0.46, 1.3, -1.2), gap.clone().add(V(0, 0.1, 0)), V(0.1, 1.48, WINZ + 0.1),
-      44, { focus: 1.5, hand: 1.1 }); }],
+      44, { focus: 1.5, hand: 1.1, ease: E.out }); }],
 
   // 2. THE FIRST CURTAIN. High and wide at the shelter: she sets the pegs and the hide stands over the mouth.
   // Cave figure at (0, -1.0): her hands take the hide's upper corners at (+/-0.384, 1.20, -1.33), 0.43 m away.
