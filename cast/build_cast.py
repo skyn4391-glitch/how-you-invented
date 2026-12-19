@@ -264,6 +264,26 @@ def main():
             except Exception as e:                  # noqa: BLE001
                 print("  asset failed", subdir + "/" + fname, e)
 
+        # The engine finds the body, the clothes and the shoes by name (engine/rig.js: /body/, /suit/, /shoes/).
+        # MPFB names the basemesh "base" and the clothes after their file ("female_casualsuit01"), so the first
+        # build loaded and then died with "Cannot read properties of undefined (reading 'geometry')" when
+        # rig.js asked the body mesh for its vertices. Rename them to what the kit's own bodies use.
+        for o in list(bpy.data.objects):
+            if o.type != "MESH":
+                continue
+            low = o.name.lower()
+            want = None
+            if "base" in low or "basemesh" in low or "human" in low:
+                want = "body"
+            elif "suit" in low or "clothes" in low:
+                want = "suit"
+            elif "shoe" in low or "boot" in low:
+                want = "shoes"
+            if want and o.name != want:
+                o.name = want
+                o.data.name = want
+        print("  meshes:", [o.name for o in bpy.data.objects if o.type == "MESH"])
+
         # everything the character owns, selected for the export: the rig and every mesh parented under it
         bpy.ops.object.select_all(action="DESELECT")
         root = rig if rig else basemesh
