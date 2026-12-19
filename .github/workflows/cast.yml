@@ -69,18 +69,23 @@ jobs:
         run: |
           set -euo pipefail
           B="$HOME/blender/$BLENDER/blender"
-          # the extension repo is where MPFB is published; install-file takes the zip straight from the web
-          "$B" --command extension install-file -r user_default -e "$MPFB_ZIP" || {
-            echo "extension install failed, fetching the zip and installing locally"
-            curl -sSL -o /tmp/mpfb.zip "$MPFB_ZIP"
-            "$B" --command extension install-file -r user_default -e /tmp/mpfb.zip
-          }
-          "$B" --command extension list | sed -n '1,40p'
+          # fetch the extension zip first and install that local file: installing from a URL needs Blender's
+          # online mode, and the first run silently left MPFB uninstalled (Blender then said "No module named
+          # bl_ext.user_default.mpfb" when the build started)
+          curl -sSL --retry 3 -o /tmp/mpfb.zip "$MPFB_ZIP"
+          ls -l /tmp/mpfb.zip
+          "$B" --command extension install-file -r user_default -e /tmp/mpfb.zip
+          "$B" --command extension list | sed -n '1,60p'
+          # prove it imports before the build depends on it
+          "$B" -b --python-expr "import bpy; bpy.ops.preferences.addon_enable(module='bl_ext.user_default.mpfb'); import bl_ext.user_default.mpfb" \
+            || { echo "MPFB did not import"; exit 1; }
 
       - name: Build the cast
         run: |
           set -euo pipefail
-          "$HOME/blender/$BLENDER/blender" -b --factory-startup --python-exit-code 1 \
+          # no --factory-startup: it loads factory preferences, which forget the extension repo the step
+          # above just enabled, and Blender then reports MPFB as not installed
+          "$HOME/blender/$BLENDER/blender" -b --python-exit-code 1 \
             --python cast/build_cast.py -- --out engine/assets --pack "$HOME/pack/system_assets.zip"
           ls -l engine/assets/*.glb
 

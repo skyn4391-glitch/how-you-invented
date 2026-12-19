@@ -42,6 +42,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 2          # the push's parent commit is needed to see which Short it touched
 
       - uses: actions/setup-python@v5
         with:
@@ -55,19 +56,15 @@ jobs:
             echo "short=${{ inputs.short }}" >> "$GITHUB_OUTPUT"
             echo "voice=${{ inputs.voice }}" >> "$GITHUB_OUTPUT"
           else
-            echo "short=${{ env.SHORT }}" >> "$GITHUB_OUTPUT"
+            # the Short whose script or vo this push touched. An earlier pass read $SHORT before any step had
+            # set it (and a shallow clone had no HEAD^ to diff), so the path came out as "shorts/" and timing.py
+            # looked for shorts/script.txt
+            changed=$(git diff --name-only HEAD^ HEAD -- 'shorts/*/script.txt' 'shorts/*/vo.txt' | head -1 || true)
+            short=$(printf '%s' "$changed" | cut -d/ -f2)
+            echo "the push touched: ${changed:-nothing} -> ${short:-none}"
+            echo "short=${short:-high-heels}" >> "$GITHUB_OUTPUT"
             echo "voice=en_US-hfc_female-medium" >> "$GITHUB_OUTPUT"
           fi
-
-      - name: Which Short changed
-        if: github.event_name == 'push'
-        run: |
-          set -euo pipefail
-          # the Short whose script/vo this push touched; the build everything hook runs from it
-          changed=$(git diff --name-only HEAD^ HEAD -- 'shorts/*/script.txt' 'shorts/*/vo.txt' | head -1 || true)
-          short=$(echo "$changed" | cut -d/ -f2)
-          echo "SHORT=${short:-high-heels}" >> "$GITHUB_ENV"
-          echo "the push touched: ${changed:-nothing} -> $short"
 
       - name: Install
         run: |
