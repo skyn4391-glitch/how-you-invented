@@ -1,0 +1,792 @@
+[
+ {
+  "word": "So",
+  "start": 0.08,
+  "end": 0.264
+ },
+ {
+  "word": "you",
+  "start": 0.264,
+  "end": 0.487
+ },
+ {
+  "word": "want",
+  "start": 0.487,
+  "end": 0.751
+ },
+ {
+  "word": "to",
+  "start": 0.751,
+  "end": 0.935
+ },
+ {
+  "word": "block",
+  "start": 0.935,
+  "end": 1.239
+ },
+ {
+  "word": "out",
+  "start": 1.239,
+  "end": 1.463
+ },
+ {
+  "word": "the",
+  "start": 1.463,
+  "end": 1.687
+ },
+ {
+  "word": "sun,",
+  "start": 1.687,
+  "end": 1.911
+ },
+ {
+  "word": "and",
+  "start": 1.911,
+  "end": 2.134
+ },
+ {
+  "word": "the",
+  "start": 2.134,
+  "end": 2.358
+ },
+ {
+  "word": "whole",
+  "start": 2.358,
+  "end": 2.662
+ },
+ {
+  "word": "window",
+  "start": 2.662,
+  "end": 3.007
+ },
+ {
+  "word": "is",
+  "start": 3.007,
+  "end": 3.19
+ },
+ {
+  "word": "one",
+  "start": 3.19,
+  "end": 3.414
+ },
+ {
+  "word": "enormous",
+  "start": 3.414,
+  "end": 3.839
+ },
+ {
+  "word": "sheet",
+  "start": 3.839,
+  "end": 4.143
+ },
+ {
+  "word": "of",
+  "start": 4.143,
+  "end": 4.327
+ },
+ {
+  "word": "glare.",
+  "start": 4.327,
+  "end": 4.631
+ },
+ {
+  "word": "So",
+  "start": 4.851,
+  "end": 5.045
+ },
+ {
+  "word": "you",
+  "start": 5.045,
+  "end": 5.281
+ },
+ {
+  "word": "cure",
+  "start": 5.281,
+  "end": 5.559
+ },
+ {
+  "word": "an",
+  "start": 5.559,
+  "end": 5.753
+ },
+ {
+  "word": "animal",
+  "start": 5.753,
+  "end": 6.117
+ },
+ {
+  "word": "hide,",
+  "start": 6.117,
+  "end": 6.395
+ },
+ {
+  "word": "and",
+  "start": 6.395,
+  "end": 6.631
+ },
+ {
+  "word": "you",
+  "start": 6.631,
+  "end": 6.867
+ },
+ {
+  "word": "drape",
+  "start": 6.867,
+  "end": 7.188
+ },
+ {
+  "word": "it",
+  "start": 7.188,
+  "end": 7.382
+ },
+ {
+  "word": "over",
+  "start": 7.382,
+  "end": 7.661
+ },
+ {
+  "word": "the",
+  "start": 7.661,
+  "end": 7.897
+ },
+ {
+  "word": "mouth",
+  "start": 7.897,
+  "end": 8.218
+ },
+ {
+  "word": "of",
+  "start": 8.218,
+  "end": 8.412
+ },
+ {
+  "word": "the",
+  "start": 8.412,
+  "end": 8.648
+ },
+ {
+  "word": "cave,",
+  "start": 8.648,
+  "end": 8.926
+ },
+ {
+  "word": "and",
+  "start": 8.926,
+  "end": 9.162
+ },
+ {
+  "word": "for",
+  "start": 9.162,
+  "end": 9.399
+ },
+ {
+  "word": "one",
+  "start": 9.399,
+  "end": 9.635
+ },
+ {
+  "word": "night",
+  "start": 9.635,
+  "end": 9.956
+ },
+ {
+  "word": "it",
+  "start": 9.956,
+  "end": 10.149
+ },
+ {
+  "word": "works.",
+  "start": 10.149,
+  "end": 10.47
+ },
+ {
+  "word": "Then",
+  "start": 10.69,
+  "end": 10.968
+ },
+ {
+  "word": "it",
+  "start": 10.968,
+  "end": 11.161
+ },
+ {
+  "word": "goes",
+  "start": 11.161,
+  "end": 11.438
+ },
+ {
+  "word": "stiff,",
+  "start": 11.438,
+  "end": 11.758
+ },
+ {
+  "word": "it",
+  "start": 11.758,
+  "end": 11.951
+ },
+ {
+  "word": "cracks",
+  "start": 11.951,
+  "end": 12.313
+ },
+ {
+  "word": "along",
+  "start": 12.313,
+  "end": 12.632
+ },
+ {
+  "word": "the",
+  "start": 12.632,
+  "end": 12.867
+ },
+ {
+  "word": "bottom",
+  "start": 12.867,
+  "end": 13.229
+ },
+ {
+  "word": "edge,",
+  "start": 13.229,
+  "end": 13.507
+ },
+ {
+  "word": "and",
+  "start": 13.507,
+  "end": 13.742
+ },
+ {
+  "word": "the",
+  "start": 13.742,
+  "end": 13.977
+ },
+ {
+  "word": "light",
+  "start": 13.977,
+  "end": 14.297
+ },
+ {
+  "word": "comes",
+  "start": 14.297,
+  "end": 14.616
+ },
+ {
+  "word": "straight",
+  "start": 14.616,
+  "end": 15.063
+ },
+ {
+  "word": "back",
+  "start": 15.063,
+  "end": 15.34
+ },
+ {
+  "word": "in",
+  "start": 15.34,
+  "end": 15.533
+ },
+ {
+  "word": "on",
+  "start": 15.533,
+  "end": 15.726
+ },
+ {
+  "word": "you.",
+  "start": 15.726,
+  "end": 15.961
+ },
+ {
+  "word": "So",
+  "start": 16.181,
+  "end": 16.388
+ },
+ {
+  "word": "you",
+  "start": 16.388,
+  "end": 16.639
+ },
+ {
+  "word": "weave",
+  "start": 16.639,
+  "end": 16.982
+ },
+ {
+  "word": "cloth",
+  "start": 16.982,
+  "end": 17.324
+ },
+ {
+  "word": "instead,",
+  "start": 17.324,
+  "end": 17.756
+ },
+ {
+  "word": "you",
+  "start": 17.756,
+  "end": 18.008
+ },
+ {
+  "word": "hang",
+  "start": 18.008,
+  "end": 18.305
+ },
+ {
+  "word": "it",
+  "start": 18.305,
+  "end": 18.511
+ },
+ {
+  "word": "from",
+  "start": 18.511,
+  "end": 18.808
+ },
+ {
+  "word": "a",
+  "start": 18.808,
+  "end": 18.969
+ },
+ {
+  "word": "rod,",
+  "start": 18.969,
+  "end": 19.221
+ },
+ {
+  "word": "and",
+  "start": 19.221,
+  "end": 19.473
+ },
+ {
+  "word": "you",
+  "start": 19.473,
+  "end": 19.725
+ },
+ {
+  "word": "slide",
+  "start": 19.725,
+  "end": 20.067
+ },
+ {
+  "word": "it",
+  "start": 20.067,
+  "end": 20.273
+ },
+ {
+  "word": "across",
+  "start": 20.273,
+  "end": 20.66
+ },
+ {
+  "word": "on",
+  "start": 20.66,
+  "end": 20.867
+ },
+ {
+  "word": "little",
+  "start": 20.867,
+  "end": 21.254
+ },
+ {
+  "word": "iron",
+  "start": 21.254,
+  "end": 21.551
+ },
+ {
+  "word": "rings.",
+  "start": 21.551,
+  "end": 21.893
+ },
+ {
+  "word": "But",
+  "start": 22.113,
+  "end": 22.355
+ },
+ {
+  "word": "wool",
+  "start": 22.355,
+  "end": 22.639
+ },
+ {
+  "word": "rots",
+  "start": 22.639,
+  "end": 22.924
+ },
+ {
+  "word": "in",
+  "start": 22.924,
+  "end": 23.122
+ },
+ {
+  "word": "the",
+  "start": 23.122,
+  "end": 23.363
+ },
+ {
+  "word": "sun,",
+  "start": 23.363,
+  "end": 23.605
+ },
+ {
+  "word": "and",
+  "start": 23.605,
+  "end": 23.846
+ },
+ {
+  "word": "after",
+  "start": 23.846,
+  "end": 24.174
+ },
+ {
+  "word": "one",
+  "start": 24.174,
+  "end": 24.415
+ },
+ {
+  "word": "summer",
+  "start": 24.415,
+  "end": 24.787
+ },
+ {
+  "word": "the",
+  "start": 24.787,
+  "end": 25.028
+ },
+ {
+  "word": "weave",
+  "start": 25.028,
+  "end": 25.356
+ },
+ {
+  "word": "is",
+  "start": 25.356,
+  "end": 25.554
+ },
+ {
+  "word": "thin",
+  "start": 25.554,
+  "end": 25.839
+ },
+ {
+  "word": "enough",
+  "start": 25.839,
+  "end": 26.21
+ },
+ {
+  "word": "to",
+  "start": 26.21,
+  "end": 26.408
+ },
+ {
+  "word": "read",
+  "start": 26.408,
+  "end": 26.693
+ },
+ {
+  "word": "a",
+  "start": 26.693,
+  "end": 26.847
+ },
+ {
+  "word": "book",
+  "start": 26.847,
+  "end": 27.132
+ },
+ {
+  "word": "through.",
+  "start": 27.132,
+  "end": 27.547
+ },
+ {
+  "word": "So",
+  "start": 27.767,
+  "end": 27.969
+ },
+ {
+  "word": "you",
+  "start": 27.969,
+  "end": 28.216
+ },
+ {
+  "word": "line",
+  "start": 28.216,
+  "end": 28.508
+ },
+ {
+  "word": "it",
+  "start": 28.508,
+  "end": 28.71
+ },
+ {
+  "word": "with",
+  "start": 28.71,
+  "end": 29.002
+ },
+ {
+  "word": "a",
+  "start": 29.002,
+  "end": 29.16
+ },
+ {
+  "word": "second",
+  "start": 29.16,
+  "end": 29.54
+ },
+ {
+  "word": "layer,",
+  "start": 29.54,
+  "end": 29.876
+ },
+ {
+  "word": "and",
+  "start": 29.876,
+  "end": 30.123
+ },
+ {
+  "word": "you",
+  "start": 30.123,
+  "end": 30.37
+ },
+ {
+  "word": "pleat",
+  "start": 30.37,
+  "end": 30.706
+ },
+ {
+  "word": "the",
+  "start": 30.706,
+  "end": 30.953
+ },
+ {
+  "word": "top",
+  "start": 30.953,
+  "end": 31.2
+ },
+ {
+  "word": "edge,",
+  "start": 31.2,
+  "end": 31.491
+ },
+ {
+  "word": "so",
+  "start": 31.491,
+  "end": 31.694
+ },
+ {
+  "word": "the",
+  "start": 31.694,
+  "end": 31.941
+ },
+ {
+  "word": "folds",
+  "start": 31.941,
+  "end": 32.276
+ },
+ {
+  "word": "keep",
+  "start": 32.276,
+  "end": 32.568
+ },
+ {
+  "word": "it",
+  "start": 32.568,
+  "end": 32.77
+ },
+ {
+  "word": "hanging",
+  "start": 32.77,
+  "end": 33.195
+ },
+ {
+  "word": "full",
+  "start": 33.195,
+  "end": 33.486
+ },
+ {
+  "word": "and",
+  "start": 33.486,
+  "end": 33.733
+ },
+ {
+  "word": "snug.",
+  "start": 33.733,
+  "end": 34.025
+ },
+ {
+  "word": "By",
+  "start": 34.245,
+  "end": 34.443
+ },
+ {
+  "word": "the",
+  "start": 34.443,
+  "end": 34.684
+ },
+ {
+  "word": "sixteen",
+  "start": 34.684,
+  "end": 35.099
+ },
+ {
+  "word": "hundreds,",
+  "start": 35.099,
+  "end": 35.557
+ },
+ {
+  "word": "theatres",
+  "start": 35.557,
+  "end": 36.015
+ },
+ {
+  "word": "were",
+  "start": 36.015,
+  "end": 36.3
+ },
+ {
+  "word": "pulling",
+  "start": 36.3,
+  "end": 36.715
+ },
+ {
+  "word": "great",
+  "start": 36.715,
+  "end": 37.043
+ },
+ {
+  "word": "painted",
+  "start": 37.043,
+  "end": 37.458
+ },
+ {
+  "word": "curtains",
+  "start": 37.458,
+  "end": 37.916
+ },
+ {
+  "word": "across",
+  "start": 37.916,
+  "end": 38.288
+ },
+ {
+  "word": "a",
+  "start": 38.288,
+  "end": 38.443
+ },
+ {
+  "word": "whole",
+  "start": 38.443,
+  "end": 38.771
+ },
+ {
+  "word": "stage",
+  "start": 38.771,
+  "end": 39.099
+ },
+ {
+  "word": "on",
+  "start": 39.099,
+  "end": 39.297
+ },
+ {
+  "word": "a",
+  "start": 39.297,
+  "end": 39.451
+ },
+ {
+  "word": "rail.",
+  "start": 39.451,
+  "end": 39.736
+ },
+ {
+  "word": "So",
+  "start": 39.956,
+  "end": 40.132
+ },
+ {
+  "word": "it",
+  "start": 40.132,
+  "end": 40.308
+ },
+ {
+  "word": "went",
+  "start": 40.308,
+  "end": 40.561
+ },
+ {
+  "word": "from",
+  "start": 40.561,
+  "end": 40.814
+ },
+ {
+  "word": "a",
+  "start": 40.814,
+  "end": 40.951
+ },
+ {
+  "word": "hide",
+  "start": 40.951,
+  "end": 41.204
+ },
+ {
+  "word": "over",
+  "start": 41.204,
+  "end": 41.457
+ },
+ {
+  "word": "a",
+  "start": 41.457,
+  "end": 41.594
+ },
+ {
+  "word": "hole",
+  "start": 41.594,
+  "end": 41.847
+ },
+ {
+  "word": "to",
+  "start": 41.847,
+  "end": 42.023
+ },
+ {
+  "word": "a",
+  "start": 42.023,
+  "end": 42.16
+ },
+ {
+  "word": "whole",
+  "start": 42.16,
+  "end": 42.451
+ },
+ {
+  "word": "room",
+  "start": 42.451,
+  "end": 42.704
+ },
+ {
+  "word": "you",
+  "start": 42.704,
+  "end": 42.918
+ },
+ {
+  "word": "can",
+  "start": 42.918,
+  "end": 43.133
+ },
+ {
+  "word": "close",
+  "start": 43.133,
+  "end": 43.424
+ },
+ {
+  "word": "whenever",
+  "start": 43.424,
+  "end": 43.831
+ },
+ {
+  "word": "you",
+  "start": 43.831,
+  "end": 44.045
+ },
+ {
+  "word": "like.",
+  "start": 44.045,
+  "end": 44.298
+ }
+]
