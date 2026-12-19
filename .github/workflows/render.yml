@@ -171,22 +171,27 @@ jobs:
           ffmpeg -y -v error -f concat -safe 0 -i concat.txt -c copy out/silent.mp4
           ffprobe -v error -show_entries format=duration:stream=width,height,nb_frames -of default=nw=1 out/silent.mp4
 
-      - name: Sound effects
+      - name: Sound effects, score and narration
         run: |
           set -euo pipefail
           d="shorts/${{ inputs.short }}"
           cp -r shards/plan/events.json out/events.json
-          if [ -f "$d/sounds.json" ]; then
+          if [ -f "$d/sfx_timeline.json" ]; then
+            # a Short with a score: a music bed fitted to the exact length, an effect at every cue on its own
+            # timeline, and the narration on top (scripts/timeline_audio.py)
+            python scripts/timeline_audio.py "$d"
+            cp "$d/out/timeline.wav" out/mix.wav
+            echo "AUDIO=mix" >> "$GITHUB_ENV"
+          elif [ -f "$d/sounds.json" ]; then
             cd sfx
             python mix.py fetch   --sounds "../$d/sounds.json"
             python mix.py cut     --sounds "../$d/sounds.json"
             if [ -f "../$d/voice.wav" ]; then
               python mix.py final "../out/events.json" "../$d/voice.wav" "../out/mix.wav" --sounds "../$d/sounds.json"
-              echo "AUDIO=mix" >> "$GITHUB_ENV"
             else
               python mix.py mix "../out/events.json" "../out/mix.wav" --sounds "../$d/sounds.json"
-              echo "AUDIO=mix" >> "$GITHUB_ENV"
             fi
+            echo "AUDIO=mix" >> "$GITHUB_ENV"
           else
             echo "no $d/sounds.json: shipping silent, add the picks with scripts/sfx_hunt.py"
             echo "AUDIO=none" >> "$GITHUB_ENV"

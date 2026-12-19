@@ -42,7 +42,7 @@ jobs:
           # skill was measured on, not the only one a Short can use. A Short written differently
           # is listed here and checked by scripts/check_pacing.py instead.
           # shorts/high-heels is a LorrieEX history explainer: no ladder at all.
-          LADDER_EXEMPT="high-heels"
+          LADDER_EXEMPT="high-heels curtain"
           fail=0
           for d in shorts/*/; do
             if [ ! -f "$d/script.txt" ]; then continue; fi
@@ -59,6 +59,11 @@ jobs:
 
   scene:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # one job per Short: a failure in one must not hide the other's result, and each has its own set
+        short: [high-heels, curtain]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -88,7 +93,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ../out
-          node run.mjs high-heels.html film ../out/smoke.mp4 0 12
+          node run.mjs ${{ matrix.short }}.html film ../out/smoke.mp4 0 12
           ffprobe -v error -show_entries stream=width,height,nb_frames -of default=nw=1 ../out/smoke.mp4
 
       - name: A still of every shot
@@ -96,7 +101,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ../out/st
-          node run.mjs high-heels.html shotstills ../out/st
+          node run.mjs ${{ matrix.short }}.html shotstills ../out/st
           ls ../out/st
 
       - name: The clip checker
@@ -104,19 +109,20 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ../out
-          node run.mjs high-heels.html check ../out/check.json 0.2 || true
+          node run.mjs ${{ matrix.short }}.html check ../out/check.json 0.2 || true
           python ../scripts/summarise_check.py ../out/check.json
 
       - name: A contact sheet of every shot
         run: |
           set -euo pipefail
           python -m pip install --quiet Pillow
-          mkdir -p shorts/high-heels/out
+          d="shorts/${{ matrix.short }}"
+          mkdir -p "$d/out"
           # one row per shot (start, middle, end), four shots a sheet: the frames become part of the
           # repository, so they can be looked at in the app as well as downloaded
           python scripts/shotsheet.py out/st
-          cp out/st/shots_*.jpg shorts/high-heels/out/ || true
-          ls -l shorts/high-heels/out/
+          cp out/st/shots_*.jpg "$d/out/" || true
+          ls -l "$d/out/"
 
       - name: The cast, side by side
         run: |
@@ -124,23 +130,23 @@ jobs:
           python -m pip install --quiet Pillow
           # full-length body and face for every person in the look, in its own grade: the skill's own
           # lineup.py, so the cast can be checked before the film is rendered
-          python scripts/lineup.py shorts/high-heels
-          ls -l shorts/high-heels/out/lineup.jpg
+          python scripts/lineup.py shorts/${{ matrix.short }}
+          ls -l shorts/${{ matrix.short }}/out/lineup.jpg
 
       - name: Commit the sheet and lineup
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add shorts/high-heels/out/*.jpg
+          git add "shorts/${{ matrix.short }}/out/*.jpg"
           if git diff --cached --quiet; then echo "no sheet to commit"; exit 0; fi
-          git commit -m "Contact sheet and cast lineup of the high-heels shots (CI)"
+          git commit -m "Contact sheet and cast lineup of the ${{ matrix.short }} shots (CI)"
           git push || echo "(push skipped: the branch moved on)"
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: check-output
+          name: check-output-${{ matrix.short }}
           path: |
             out/st
             out/check.json

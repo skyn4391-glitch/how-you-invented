@@ -1,0 +1,319 @@
+name: curtain
+
+# Makes the "How you invented the curtain" Short, end to end, in one run:
+#   voice -> word clock -> 45 s of picture, cut on the clock -> score + effects on a timeline -> MP4 on a release
+#
+# The picture is the skill's engine in a headless Chromium (no graphics card on a runner, so the CPU draws every
+# frame: sharded 12 ways, each job renders its own frame range, a join job concatenates them losslessly).
+# The soundtrack is scripts/timeline_audio.py: a CC0 music bed fitted to the exact length, a real recording on
+# every beat, the narration on top with the bed ducked under it.
+#
+# Run it by hand (Actions -> curtain -> Run workflow) after short: curtain is set, or let the push that added it
+# start it. The MP4 lands on the release tagged `curtain-v1`, downloadable from the GitHub app on a phone.
+
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: Parallel frame shards
+        required: false
+        default: '12'
+      fps:
+        description: Frames per second
+        required: false
+        default: '30'
+      smoke:
+        description: Render only 12 frames, to time one frame on a runner
+        type: boolean
+        required: false
+        default: false
+      release_tag:
+        description: Release tag to attach the MP4 to
+        required: false
+        default: curtain-v1
+      voice:
+        description: Piper voice for the narration (a free placeholder; the channel's own read replaces it)
+        required: false
+        default: en_US-hfc_female-medium
+
+permissions:
+  contents: write
+
+concurrency:
+  group: curtain
+  cancel-in-progress: false
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install numpy piper-tts scipy
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Cache the voice model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/piper
+          key: piper-${{ inputs.voice }}
+
+      - name: Word clock from the script text
+        run: |
+          set -euo pipefail
+          python scripts/timing.py shorts/curtain
+          python scripts/check_pacing.py shorts/curtain
+
+      - name: Demo narration
+        run: python scripts/voice_free_tts.py shorts/curtain --voice "${{ inputs.voice }}"
+
+      - name: Put the cuts on the measured read
+        run: |
+          set -euo pipefail
+          python scripts/timing.py shorts/curtain --words shorts/curtain/words.json
+          python scripts/check_pacing.py shorts/curtain
+          ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 shorts/curtain/voice.wav
+
+      - name: Hunt the Short's sounds on Freesound
+        run: |
+          set -euo pipefail
+          d=shorts/curtain
+          w="$d/sfxhunt"
+          python scripts/sfx_hunt.py "$w" curtain_draw   "curtain slide" "curtain pull" "cloth slide"
+          python scripts/sfx_hunt.py "$w" curtain_close  "curtain close" "curtain heavy" "fabric drop"
+          python scripts/sfx_hunt.py "$w" rings_slide    "metal rings" "curtain rings" "chain slide"
+          python scripts/sfx_hunt.py "$w" dry_crack      "leather creak" "dry crack" "wood crack"
+          python scripts/sfx_hunt.py "$w" leather_move   "leather move" "cloth grab" "fabric rustle"
+          python scripts/sfx_hunt.py "$w" fabric_touch   "cloth touch" "fabric hand" "hand on fabric"
+          python scripts/sfx_hunt.py "$w" wood_knock     "wood knock" "wooden peg" "stick tap"
+          python scripts/sfx_hunt.py "$w" metal_clank    "metal clank" "iron tap" "small metal hit"
+          python scripts/sfx_hunt.py "$w" cloth_flop     "cloth flop" "fabric wave" "blanket"
+          python scripts/sfx_hunt.py "$w" music_bed      "music loop" "background music" "documentary music"
+          python scripts/sfx_pick.py "$w" --list
+
+      - name: Write the picks and the music bed
+        run: |
+          set -euo pipefail
+          d=shorts/curtain
+          python scripts/sfx_pick.py "$d/sfxhunt" "$d/sounds.body.json"
+          python - "$d" <<'PY'
+          import json, pathlib, sys
+          d = pathlib.Path(sys.argv[1])
+          body = json.loads((d / 'sounds.body.json').read_text())
+          cands = json.loads((d / 'sfxhunt' / 'music_bed.json').read_text())
+          if cands:
+              c = cands[0]
+              # a bed sits far under the effects; -22 dB keeps it audible without fighting them
+              body['_music'] = {'id': c['id'], 'mp3': c['mp3'], 'where': 'hit', 'len': c['len'], 'gain': -22,
+                                'lic': c['lic'], 'user': c['user'], 'title': c['title']}
+          out = d / 'sounds.json'
+          out.write_text(json.dumps(body, indent=1))
+          (d / 'sounds.body.json').unlink()
+          for k, v in body.items():
+              print(f"  {k:14s} {v['lic']:3s} {v['id']:>8} {v.get('len', 0):5.1f}s  {v.get('title', '')[:56]}")
+          PY
+
+      - name: Commit the voice, the clock and the sounds
+        run: |
+          set -euo pipefail
+          d=shorts/curtain
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f "$d/voice.wav" "$d/words.json" "$d/vo.txt" "$d/timing.json" "$d/timing.js" "$d/sounds.json"
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -m "Demo voice, word clock and sound picks for the curtain"
+          git push || echo "(push skipped: the branch moved on)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: curtain-prep
+          path: |
+            shorts/curtain/voice.wav
+            shorts/curtain/timing.json
+            shorts/curtain/timing.js
+            shorts/curtain/sounds.json
+
+  plan:
+    needs: prep
+    runs-on: ubuntu-latest
+    outputs:
+      ranges: ${{ steps.plan.outputs.ranges }}
+      duration: ${{ steps.plan.outputs.duration }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Take the committed voice and clock
+        run: |
+          set -euo pipefail
+          git pull --rebase --autostash || true
+          ls -l shorts/curtain/voice.wav shorts/curtain/timing.js
+
+      - name: Engine dependencies
+        working-directory: engine
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npx --no-install playwright-core install --with-deps chromium
+
+      - name: Read the Short's duration
+        working-directory: engine
+        run: |
+          set -euo pipefail
+          mkdir -p ../out
+          node run.mjs curtain.html events ../out/events.json
+
+      - name: Split the frames into shards
+        id: plan
+        run: |
+          set -euo pipefail
+          python - "${{ inputs.shards }}" "${{ inputs.fps }}" "${{ inputs.smoke }}" <<'PY'
+          import json, os, sys
+          shards, fps, smoke = max(1, int(sys.argv[1])), float(sys.argv[2]), sys.argv[3] == 'true'
+          d = json.load(open('out/events.json'))
+          dur = float(d['dur']); n = max(1, round(dur * fps))
+          if smoke:
+              n = min(n, 12); shards = 1
+          step = -(-n // shards)
+          ranges = [[i, min(n, i + step)] for i in range(0, n, step)]
+          ranges = [r for r in ranges if r[0] < r[1]]
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('ranges=' + json.dumps(ranges) + '\n')
+              f.write(f'duration={dur}\n')
+          print('duration', dur, 'frames', n, 'shards', len(ranges), 'ranges', ranges)
+          PY
+
+  film:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.ranges) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Take the committed voice and clock
+        run: git pull --rebase --autostash || true
+
+      - name: Engine and browser
+        working-directory: engine
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npx --no-install playwright-core install --with-deps chromium
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Render frames ${{ matrix.shard[0] }}-${{ matrix.shard[1] }}
+        working-directory: engine
+        env:
+          FPS: ${{ inputs.fps }}
+        run: |
+          set -euo pipefail
+          mkdir -p ../out
+          node run.mjs curtain.html film "../out/shard-${{ matrix.shard[0] }}.mp4" \
+            "${{ matrix.shard[0] }}" "${{ matrix.shard[1] }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard[0] }}
+          path: out/shard-${{ matrix.shard[0] }}.mp4
+          if-no-files-found: error
+
+  join:
+    needs: [plan, film]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Take the committed voice and clock
+        run: git pull --rebase --autostash || true
+
+      - name: Tools
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install numpy
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          mkdir -p out shards
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: shards
+
+      - name: Concatenate the shards
+        run: |
+          set -euo pipefail
+          find shards -name 'shard-*.mp4' | sort -t- -k2 -n > list.txt
+          cat list.txt
+          sed 's#^#file #' list.txt > concat.txt
+          ffmpeg -y -v error -f concat -safe 0 -i concat.txt -c copy out/silent.mp4
+          ffprobe -v error -show_entries format=duration:stream=width,height,nb_frames -of default=nw=1 out/silent.mp4
+
+      - name: Score, effects and narration on a timeline
+        run: |
+          set -euo pipefail
+          if [ ! -f shorts/curtain/sounds.json ]; then
+            echo "::error::shorts/curtain/sounds.json is missing: run the audio workflow first"
+            exit 1
+          fi
+          python scripts/timeline_audio.py shorts/curtain
+
+      - name: Mux the film
+        run: |
+          set -euo pipefail
+          ffmpeg -y -v error -i out/silent.mp4 -i shorts/curtain/out/timeline.wav \
+            -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest out/curtain.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_type,width,height -of default=nw=1 out/curtain.mp4
+
+      - name: Frame check
+        run: |
+          set -euo pipefail
+          python scripts/framecheck.py out/curtain.mp4 shorts/curtain/out/framecheck || true
+          ls shorts/curtain/out/framecheck | head
+
+      - name: Publish
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="${{ inputs.release_tag }}"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "How you invented the curtain" \
+            --notes "The LorrieEX curtain Short, rendered by .github/workflows/curtain.yml from shorts/curtain. Narration is the free demo voice until the channel's own read replaces it."
+          gh release upload "$tag" out/curtain.mp4 --clobber
+          gh release view "$tag" --json assets --jq '.assets[] | "\\(.name)  \\(.size) bytes  \\(.url)"'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: curtain-mp4
+          path: out/curtain.mp4

@@ -1,0 +1,32 @@
+[
+ {"t": 0.22, "kind": "cloth_flop", "gain": -7},
+ {"t": 0.55, "kind": "curtain_draw", "gain": -13},
+ {"t": 2.30, "kind": "curtain_close", "gain": -6},
+ {"t": 3.10, "kind": "fabric_touch", "gain": -14},
+
+ {"t": 5.60, "kind": "leather_move", "gain": -8},
+ {"t": 6.20, "kind": "cloth_flop", "gain": -11},
+ {"t": 7.90, "kind": "wood_knock", "gain": -8},
+
+ {"t": 11.10, "kind": "dry_crack", "gain": -4},
+ {"t": 11.45, "kind": "dry_crack", "gain": -8},
+ {"t": 12.60, "kind": "leather_move", "gain": -10},
+
+ {"t": 15.40, "kind": "rings_slide", "gain": -5},
+ {"t": 16.10, "kind": "rings_slide", "gain": -12},
+ {"t": 17.90, "kind": "metal_clank", "gain": -9},
+
+ {"t": 21.00, "kind": "cloth_flop", "gain": -8},
+ {"t": 22.40, "kind": "fabric_touch", "gain": -13},
+
+ {"t": 25.60, "kind": "cloth_flop", "gain": -9},
+ {"t": 26.40, "kind": "fabric_touch", "gain": -10},
+ {"t": 27.30, "kind": "fabric_touch", "gain": -14},
+
+ {"t": 30.20, "kind": "curtain_draw", "gain": -5},
+ {"t": 32.40, "kind": "curtain_close", "gain": -4},
+
+ {"t": 39.10, "kind": "curtain_draw", "gain": -8},
+ {"t": 40.30, "kind": "cloth_flop", "gain": -9},
+ {"t": 42.00, "kind": "fabric_touch", "gain": -13}
+]

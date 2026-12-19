@@ -29,3 +29,18 @@ example's sounds are listed in `sfx/SOURCES.md`.
 ## Models you add
 If Claude downloads a free model for your Short, it writes it here with its licence. CC BY ones need a credit in the
 video description.
+
+## The LorrieEX cast (engine/assets/lorrie.glb, rider.glb, court.glb)
+Built by `cast/build_cast.py`, run headless by `.github/workflows/cast.yml`, from **MPFB** (MakeHuman for Blender,
+makehumancommunity.org, CC0 code and assets) and the **MakeHuman system assets** pack (CC0: skins, eyes, eyebrows,
+eyelashes, teeth, hair and clothes) with the MPFB "default" rig. The kit's own three bodies are the same MakeHuman
+cast; these three are adult women, which is the channel's casting (`shorts/lorrie-character.md`).
+The bodies, hair, clothes and textures are CC0 (public domain), so no credit line is required; they are listed here
+because the licence is checked, not assumed.
+
+## The curtain Short
+`shorts/curtain/` was written and built here: script, look, sound timeline and the two engine pages
+(`engine/curtain.js`, `engine/curtain-shots.js`). Its set textures are Poly Haven CC0 (as above). Its sound effects
+and music bed are Freesound recordings under CC0 or CC BY: `shorts/curtain/sounds.json` lists every pick with its
+licence, recording id and author, and the CC BY ones need their credit line in the video description.
+

@@ -45,11 +45,15 @@ SOUNDS = {
 }
 # A Short's own picks live in shorts/<object>/sounds.json (made by scripts/sfx_pick.py), passed as --sounds <file> or env
 # SFX_SOUNDS; sfx/sounds.json (the garage door's) is the fallback. Format: {kind: {id, mp3, where: "hit" | [start, end], len, gain, lic, user, title}}
+# A "_music" entry (same shape, plus "bed": true) is a BED: one track looped under the whole Short, not an event.
 if '--sounds' in sys.argv: i = sys.argv.index('--sounds'); os.environ['SFX_SOUNDS'] = sys.argv[i + 1]; del sys.argv[i:i + 2]
 _J = pathlib.Path(os.environ['SFX_SOUNDS']) if os.environ.get('SFX_SOUNDS') else HERE / 'sounds.json'
+MUSIC = None
 if _J.exists():
+    _raw = json.loads(_J.read_text())
+    MUSIC = _raw.pop('_music', None)
     SOUNDS = {k: (v['id'], v['mp3'], v['where'] if v['where'] == 'hit' else tuple(v['where']), v['len'], v['gain'])
-              for k, v in json.loads(_J.read_text()).items()}
+              for k, v in _raw.items()}
 SKIP = {'mower_roll', 'strain'}
 CUT = lambda kind, sid: CUTS / f'{kind}-{sid}.flac'   # one file per kind AND recording, so two Shorts never overwrite each other   # no recording laid on these (a pushed mower is near silent; no voice grunts)
 
@@ -60,6 +64,9 @@ def fetch():
     for kind, (sid, url, *_ ) in SOUNDS.items():
         f = SRC / fname(sid, url)
         if not f.exists(): subprocess.run(['curl', '-sL', '--max-time', '60', '-o', str(f), url], check=True)
+    if MUSIC:
+        f = SRC / fname(MUSIC['id'], MUSIC['mp3'])
+        if not f.exists(): subprocess.run(['curl', '-sL', '--max-time', '120', '-o', str(f), MUSIC['mp3']], check=True)
     print('fetched', len(list(SRC.glob('*.mp3'))), 'files')
 
 def decode(path, ss=0.0, to=None):
@@ -91,9 +98,23 @@ def cut():
 
 def db(g): return 10 ** (g / 20)
 
+# The music bed: one recording looped under the whole Short, faded in at the head and out at the tail, so the Short
+# never begins or ends on a chopped note. It is a BED, mixed under the effects and ducked again under the voice.
+def music(n, gain):
+    if not MUSIC: return np.zeros((n, 2), np.float32)
+    x = decode(SRC / fname(MUSIC['id'], MUSIC['mp3']))
+    if len(x) < 2: return np.zeros((n, 2), np.float32)
+    reps = n // len(x) + 1
+    y = np.concatenate([x] * reps)[:n].copy()
+    f = int(0.8 * SR); y[:f] *= np.linspace(0, 1, f)[:, None]                  # fade in
+    t = int(min(1.4, n / SR * 0.2) * SR); y[-t:] *= np.linspace(1, 0, t)[:, None] ** 1.5   # fade out
+    return y * db(gain)
+
 def mix(evfile, outwav=None):
     d = json.load(open(evfile)); dur = d['dur']; ev = d['events']
-    bus = np.zeros((int((dur + 4) * SR), 2), np.float32); used = {}
+    n = int((dur + 4) * SR)
+    bus = np.zeros((n, 2), np.float32); used = {}
+    if MUSIC: bus += music(n, MUSIC.get('gain', -20))
     last = {}
     for e in sorted(ev, key=lambda e: e['t']):
         k = e['kind']

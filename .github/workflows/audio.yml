@@ -1,0 +1,128 @@
+name: audio
+
+# Hunts the sound effects for a Short on Freesound (no account needed), picks the cleanest real recording of each
+# kind, and commits shorts/<short>/sounds.json for sfx/mix.py to lay. Claude cannot hear: the hunt prints every
+# candidate's title, cleanliness and licence, so a bad pick is visible in the log and swapped by rank.
+#
+#   python3 scripts/sfx_hunt.py <workdir> <kind> "query" ...   ranks CC0/CC-BY clips by how clean the recording is
+#   python3 scripts/sfx_pick.py <workdir> <sounds.json>       takes #1 of each kind (or kind=N for another rank)
+#
+# The music bed is a separate entry, "_music": a looped CC0 track under the whole Short (see sfx/mix.py).
+
+on:
+  workflow_dispatch:
+    inputs:
+      short:
+        description: Short folder under shorts/ (curtain, high-heels, ...)
+        required: true
+        default: curtain
+      picks:
+        description: Rank overrides, e.g. "curtain_draw=2,fabric_touch=3"
+        required: false
+        default: ''
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/audio.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: audio
+  cancel-in-progress: false
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Work out which Short
+        id: cfg
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "short=${{ inputs.short }}" >> "$GITHUB_OUTPUT"
+            echo "picks=${{ inputs.picks }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "short=curtain" >> "$GITHUB_OUTPUT"
+            echo "picks=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Tools
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Hunt every kind the Short needs
+        run: |
+          set -euo pipefail
+          d="shorts/${{ steps.cfg.outputs.short }}"
+          w="$d/sfxhunt"
+          # A curtain's sounds are cloth and fittings: the drape and the slap of heavy fabric, the rumble of a
+          # curtain running on a rod, iron rings on metal, a dried hide cracking, leather pegs. Plainer words beat
+          # descriptions of the action (scripts/sfx_hunt.py says so in its own docstring).
+          python scripts/sfx_hunt.py "$w" curtain_draw   "curtain slide" "curtain pull" "cloth slide"
+          python scripts/sfx_hunt.py "$w" curtain_close  "curtain close" "cloth heavy" "fabric drop"
+          python scripts/sfx_hunt.py "$w" rings_slide    "metal rings" "curtain rings" "chain slide"
+          python scripts/sfx_hunt.py "$w" dry_crack      "leather creak" "dry crack" "wood crack"
+          python scripts/sfx_hunt.py "$w" leather_move   "leather move" "cloth grab" "fabric rustle"
+          python scripts/sfx_hunt.py "$w" fabric_touch   "cloth touch" "fabric hand" "hand on fabric"
+          python scripts/sfx_hunt.py "$w" wood_knock     "wood knock" "wooden peg" "stick tap"
+          python scripts/sfx_hunt.py "$w" metal_clank    "metal clank" "iron tap" "small metal hit"
+          python scripts/sfx_hunt.py "$w" cloth_flop     "cloth flop" "fabric wave" "blanket"
+          # a music bed: an even, loopable track under the whole Short
+          python scripts/sfx_hunt.py "$w" music_bed      "music loop" "background music" "documentary music"
+
+      - name: Show the candidates
+        run: python scripts/sfx_pick.py "shorts/${{ steps.cfg.outputs.short }}/sfxhunt" --list
+
+      - name: Write the picks
+        run: |
+          set -euo pipefail
+          d="shorts/${{ steps.cfg.outputs.short }}"
+          picks="${{ steps.cfg.outputs.picks }}"
+          python scripts/sfx_pick.py "$d/sfxhunt" "$d/sounds.body.json" $picks
+
+      - name: Add the music bed
+        run: |
+          set -euo pipefail
+          d="shorts/${{ steps.cfg.outputs.short }}"
+          python - "$d" <<'PY'
+          import json, pathlib, sys
+          d = pathlib.Path(sys.argv[1])
+          body = json.loads((d / 'sounds.body.json').read_text())
+          cands = json.loads((d / 'sfxhunt' / 'music_bed.json').read_text())
+          if cands:
+              c = cands[0]
+              # a bed sits far under the effects; -22 dB keeps it audible without fighting them
+              body['_music'] = {'id': c['id'], 'mp3': c['mp3'], 'where': 'hit', 'len': c['len'], 'gain': -22,
+                                'lic': c['lic'], 'user': c['user'], 'title': c['title']}
+          out = d / 'sounds.json'
+          out.write_text(json.dumps(body, indent=1))
+          (d / 'sounds.body.json').unlink()
+          print('wrote', out, len(body), 'entries (with _music)' if '_music' in body else 'entries (no music)')
+          for k, v in body.items():
+              print(f"  {k:14s} {v['lic']:3s} {v['id']:>8} {v.get('len', 0):5.1f}s  {v.get('title', '')[:56]}")
+          PY
+
+      - name: Commit the picks
+        run: |
+          set -euo pipefail
+          d="shorts/${{ steps.cfg.outputs.short }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f "$d/sounds.json"
+          if git diff --cached --quiet; then echo "the picks are unchanged"; exit 0; fi
+          git commit -m "Sound picks for ${{ steps.cfg.outputs.short }} (hunted on Freesound)"
+          git push || echo "(push skipped: the branch moved on)"
