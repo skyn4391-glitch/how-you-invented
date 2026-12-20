@@ -118,15 +118,11 @@ const ROD_Y = 2.72;
   tbox(W, 0.14, 0.05, std({ color: '#e2ded4', roughness: 0.6 }), 1, MODERN, 0, 0.07, WINZ + 0.03);
   for (const sx of [-1, 1]) tbox(0.22, H, 6.6, plaster, 2.2, MODERN, sx * 3.4, H / 2, 0.4);
 }
-// The heavy curtain. Two panels, 1.05 m wide (a real pair), and their travel is 0.40 m, one arm's stroke.
-//   open : each panel pushed aside, inner edges 0.63 m apart, the daylight shows between them
-//   shut : inner edges overlap by 0.14 m, across the middle of the window
-// The grip is 0.06 in from each panel's inner edge at y = 0.02 above its centre (world 1.44 m: chest height).
-// Lorrie stands at (0.20, -1.58) turned PI+0.12, so her right shoulder is at about (0.38, 1.35, -1.60):
-//   grip at open  x = 0.84-0.465 = 0.375  -> 0.42 m from the shoulder
-//   grip at shut  x = 0.44-0.465 = -0.025 -> 0.57 m, the far end of her reach: she leans back into the pull
+// The heavy curtain. Two panels, 1.05 m wide (a real pair). Their travel is 0.18 m, not 0.40: the arm is 0.44 m
+// and the hand holds the leading edge the whole way, so a longer pull dragged the cloth across her forearm
+// (the check measured the sheet 12 cm through it). 0.62 leaves a hand's width of daylight between the panels.
 const PANEL_W = 1.05, PANEL_H = 2.55, PANEL_Z = WINZ + 0.16, PANEL_Y = ROD_Y - PANEL_H / 2 - 0.03;
-const PANEL = { open: 0.84, shut: 0.44 };
+const PANEL = { open: 0.62, shut: 0.44 };
 const C_PANEL_R = pleatedCloth(PANEL_W, PANEL_H, 11, clothMat('#5d4a63'), { depth: 0.05, gather: 0.6 });
 const C_PANEL_L = pleatedCloth(PANEL_W, PANEL_H, 11, clothMat('#5d4a63'), { depth: 0.05, gather: 0.6 });
 for (const p of [C_PANEL_R, C_PANEL_L]) { p.position.set(0, PANEL_Y, PANEL_Z); MODERN.add(p); }
@@ -193,7 +189,7 @@ const HIDE_S = 0.68, HIDE_Z = MOUTH.z + 0.1;
 // Grips on the hide, as fractions of the hide itself (see gripWorld): the two upper corners, and the hem she lifts.
 // At 0.68 the hide is 1.16 m wide and 1.40 m tall, so u 0.04 / 0.96 are its corners at about 1.31 m, chest height
 // for a figure at (0, -1.15), and v 0.62 is the lower edge once it has dried and pulled up.
-const HIDE_GRIP = { left: { u: 0.04, v: 0.93 }, right: { u: 0.96, v: 0.93 }, hem: { u: 0.60, v: 0.62 } };
+const HIDE_GRIP = { left: { u: 0.04, v: 0.93 }, right: { u: 0.96, v: 0.93 }, hem: { u: 0.60, v: 0.76 } };
 const PEGS = new THREE.Group(); CAVE.add(PEGS);
 {
   const pegM = std({ color: '#5a4326', roughness: 0.9 });
@@ -245,7 +241,7 @@ const R_GRIP = { u: 0.04, v: 0.52 }, R_PLEAT = { u: 0.30, v: 0.65 };
 // ------------------------------------------------------------ SET 7: the stage
 const STAGE = new THREE.Group(); scene.add(STAGE);
 const RAIL_Y = 4.25, TC_W = 1.3, TC_H = 2.9, TC_Z = -0.2, TC_Y = RAIL_Y - TC_H / 2 - 0.02;
-const TC_OPEN = 0.9, TC_SHUT = 0.35;          // 0.55 m of travel: the longest pull one arm can make
+const TC_OPEN = 0.55, TC_SHUT = 0.35;          // 0.20 m of travel: the hand holds the edge the whole way
 {
   const boards = phMat('brown_planks_05', { color: '#9c7b52' });
   const deck = new THREE.Mesh(metreUV(new THREE.PlaneGeometry(9, 7), 9, 7, 0, 2.2), boards);
@@ -300,9 +296,9 @@ setStageCurtain(0);
 //   modern panels face z -2.02, hide face z -1.34, Roman wool face z -1.75, stage curtain face z -0.13.
 const STANCE = {
   lorrie: [-0.07, -1.82, PI - 0.12],    // right shoulder (0.17, 1.32, -1.82): the panel grip 0.31 m, open or shut
-  cave: [0.18, -1.06, PI],              // shoulders (-0.06, 0.42, 1.33, -1.06): hide corner 0.41 m, its middle 0.36
+  cave: [0.18, -1.14, PI],              // shoulders (-0.06, 0.42, 1.33, -1.14): hide corner 0.40 m, its middle 0.28
   roman: [-0.24, -1.53, PI],            // right shoulder (0.00, 1.32, -1.53): wool grip 0.27 m open, 0.34 m shut
-  theatre: [0.05, 0.15, PI],            // on the deck (y 0.9): shoulder (0.29, 2.24, 0.15): curtain grip 0.28 m
+  theatre: [-0.10, 0.15, PI],           // on the deck (y 0.9): shoulder (0.14, 2.24, 0.15): curtain grip 0.35 m
 };
 const { lorrie, cave, roman, theatre } = await S.castFrom(LOOK);
 const M = makeMoves({ place: S.place, groundAt: () => 0 });

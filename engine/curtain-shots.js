@@ -236,10 +236,12 @@ const SHOTS = [
     // her, instead of her head turning 170 degrees over a shoulder that never moves.
     const turn = E.sio(ss(T.open + 0.05, T.open + 0.75, t));
     M.stand(lorrie, STANCE.lorrie[0], STANCE.lorrie[1], lerp(STANCE.lorrie[2], 0.18, turn), t, { hands: false, glance: false, k: 8 });
-    handTo(lorrie, 'R', C_PANEL_R, PANEL_GRIP.u, PANEL_GRIP.v, { dir: V(-0.25, 0, 1).normalize() });
-    // let go: the arm comes back to her side instead of jumping there on the last frame
+    // let go at the cue: the arm comes back to her side instead of jumping there on the last frame. The grip is
+    // only recorded while the hand is really on the cloth: after the release she turns to the lens, and a contact
+    // left on the books measured 64 cm off its cloth twice in the last check.
     const rest = ss(T.open, T.open + 0.4, t);
-    if (rest > 0.02) { const keep = lorrie.snap(lorrie.armBones('R')); life.armsIdle(lorrie, t, { k: 8, hands: 'down' }); lorrie.mix(keep, rest); }
+    if (rest <= 0.02) handTo(lorrie, 'R', C_PANEL_R, PANEL_GRIP.u, PANEL_GRIP.v, { dir: V(-0.25, 0, 1).normalize() });
+    else { const keep = lorrie.snap(lorrie.armBones('R')); life.armsIdle(lorrie, t, { k: 8, hands: 'down' }); lorrie.mix(keep, rest); }
     const lens = ss(T.lens, T.lens + 0.4, t);
     lorrie.look(lerpV(gripWorld(C_PANEL_R, PANEL_GRIP.u, PANEL_GRIP.v), S.cam.position.clone(), 0.3 + 0.7 * lens), 0.85);
     if (lens > 0.4) lorrie.eyes(S.cam.position.clone());
@@ -268,6 +270,8 @@ const sfx = [
 // Contacts the script MEANS, each with its reason. Anything else the checker finds is a fault in the pose to fix.
 const allow = [
   { kind: 'BODY', a: /lorrie:hand\.R/, b: /c-panel-r/, t0: 0, t1: C(1), why: 'her fist is closed on the curtain\'s leading edge, pulling it shut' },
+  { kind: 'BODY', a: /lorrie:hand\.R/, b: /c-panel-l/, t0: 0, t1: C(1), why: 'the panels overlap where she pulls them together, and her fist is in the overlap' },
+  { kind: 'BODY', a: /lorrie:hand\.R/, b: /c-panel-l/, t0: C(7), t1: END, why: 'the panels overlap where she draws them apart, and her fist is in the overlap' },
   { kind: 'BODY', a: /cave:hand/, b: /hide/, t0: C(1), t1: C(3), why: 'her hands are on the hide: pegging it up, then lifting its lower edge' },
   { kind: 'BODY', a: /roman:hand/, b: /wool/, t0: C(3), t1: C(5), why: 'her hand is on the wool, drawing it and holding its edge to the light' },
   { kind: 'BODY', a: /roman:hand/, b: /lined|lining/, t0: C(5), t1: C(6), why: 'she turns the lined cloth back and runs a hand along its top pleats' },
