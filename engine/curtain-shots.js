@@ -104,10 +104,11 @@ const SHOTS = [
     HIDE.scale.setScalar(HIDE_S);
     sitOnFloor(HIDE);
     HIDE.userData.cracks.visible = false; HIDE.userData.mat.color.set('#b08b5e');
-    // her right hand takes the corner on her own side (the hide's -x, since MakeHuman's +x is her left)
-    handTo(cave, 'R', HIDE, HIDE_GRIP.left.u, HIDE_GRIP.left.v, { dir: V(-0.1, 0.35, 1).normalize(), palm: V(0, 0, 1) });
-    handTo(cave, 'L', HIDE, HIDE_GRIP.right.u, HIDE_GRIP.right.v, { dir: V(0.1, 0.35, 1).normalize(), palm: V(0, 0, 1) });
-    cave.look(gripWorld(HIDE, HIDE_GRIP.right.u, HIDE_GRIP.right.v).add(V(0, -0.08, 0)), 0.7);
+    // One hand takes the corner on her own side, the other presses the hide flat in the middle: nobody can hold
+    // the two corners of a hide this wide, and asking for both put one hand 0.5 m short of the cloth.
+    handTo(cave, 'R', HIDE, HIDE_GRIP.right.u, HIDE_GRIP.right.v, { dir: V(-0.1, 0.35, 1).normalize(), palm: V(0, 0, 1) });
+    handTo(cave, 'L', HIDE, 0.55, HIDE_GRIP.left.v, { dir: V(0.1, 0.35, 1).normalize(), palm: V(0, 0, 1) });
+    cave.look(gripWorld(HIDE, 0.55, HIDE_GRIP.left.v).add(V(0, -0.08, 0)), 0.7);
     face(cave, 'effort', 0.85); faceOn(cave, t, 'relief', T.peg, { hold: 1.1 });
     // high and wide: the shelter mouth, the fire behind her, the hide standing over it
     cam(t, C(1), C(2), V(1.15, 2.35, 0.6), V(0.9, 2.0, 0.15), V(0.05, 1.15, MOUTH.z + 0.2), V(0.0, 1.2, MOUTH.z + 0.3),
@@ -173,10 +174,10 @@ const SHOTS = [
     // the lens behind her head, which read as the back of a wig.
     const back = E.out(clamp01((t - C(4)) / Math.max(0.9, LE(4) - C(4))));
     const weaveP = gripWorld(WOOL, 0.35, 0.55);
-    const face = roman.wp('head').add(roman.toWorldDir(0.02, -0.05, 0.12));
+    const eyeLine = roman.wp('head').add(roman.toWorldDir(0.02, -0.05, 0.12));   // not `face`: that is face.js
     const side = V(0.88, 1.46, -1.28);
     cam(t, C(4), C(5), lerpV(weaveP.clone().add(V(0, 0, 0.26)), side, back),
-      lerpV(weaveP.clone(), face, back), lerpV(weaveP.clone(), face, back), face, 40,
+      lerpV(weaveP.clone(), eyeLine, back), lerpV(weaveP.clone(), eyeLine, back), eyeLine, 40,
       { focus: lerp(0.45, 1.2, back), hand: 0.8 }); }],
 
   // 6. THE FIX. The cloth turned back: the lining, and the pleats in the top edge. From below, looking up.

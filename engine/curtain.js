@@ -300,7 +300,7 @@ setStageCurtain(0);
 // stage curtain z -0.13; each figure stands 0.22-0.42 m in front of its own cloth, an arm's length.
 const STANCE = {
   lorrie: [0.30, -1.72, PI - 0.12],     // right shoulder ~ (0.48, 1.33, -1.72): panel grip 0.34 m (open) to 0.40 (shut)
-  cave: [0.0, -0.94, PI],               // shoulders (+/-0.17, 1.35, -0.94): hide corners 0.46 m; the hem 0.44 m bent
+  cave: [0.18, -1.00, PI],             // shoulders (-0.01 and 0.35, 1.33, -1.00): near hide corner 0.45 m, its middle 0.35
   roman: [-0.05, -1.32, PI],            // right shoulder (0.13, 1.33, -1.32): wool grip 0.32 m to 0.46 (the slide)
   theatre: [0.12, 0.30, PI],            // on the deck (y 0.9): shoulder (0.30, 2.24, 0.30): curtain grip 0.37 m
 };
