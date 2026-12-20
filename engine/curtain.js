@@ -294,15 +294,15 @@ setStageCurtain(0);
 
 // ------------------------------------------------------------ cast
 // ------------------------------------------------------------ the stance of each figure, shared with curtain-shots.js
-// ry = PI - a little: every figure FACES the cloth it is drawing. That is the fault behind the short reaches: with
-// ry near 0 they faced the camera and reached behind their own backs, so the arm ran out 6-21 cm short and the
-// forearm lay inside the sheet. Cloth planes: modern panels z -2.02, hide z -1.33, Roman wool z -1.75,
-// stage curtain z -0.13; each figure stands 0.22-0.42 m in front of its own cloth, an arm's length.
+// ry = PI: every figure FACES the cloth it draws, so the arm reaches forward instead of behind its own back.
+// The arm measures 0.44 m from shoulder to fist on this cast (the check's residuals put it there, not at the
+// 0.56 m the comments used to claim), so each shoulder stands 0.25-0.32 m from the grip it holds:
+//   modern panels face z -2.02, hide face z -1.34, Roman wool face z -1.75, stage curtain face z -0.13.
 const STANCE = {
-  lorrie: [0.30, -1.72, PI - 0.12],     // right shoulder ~ (0.48, 1.33, -1.72): panel grip 0.34 m (open) to 0.40 (shut)
-  cave: [0.18, -1.00, PI],             // shoulders (-0.01 and 0.35, 1.33, -1.00): near hide corner 0.45 m, its middle 0.35
-  roman: [-0.05, -1.32, PI],            // right shoulder (0.13, 1.33, -1.32): wool grip 0.32 m to 0.46 (the slide)
-  theatre: [0.12, 0.30, PI],            // on the deck (y 0.9): shoulder (0.30, 2.24, 0.30): curtain grip 0.37 m
+  lorrie: [-0.07, -1.82, PI - 0.12],    // right shoulder (0.17, 1.32, -1.82): the panel grip 0.31 m, open or shut
+  cave: [0.18, -1.06, PI],              // shoulders (-0.06, 0.42, 1.33, -1.06): hide corner 0.41 m, its middle 0.36
+  roman: [-0.24, -1.53, PI],            // right shoulder (0.00, 1.32, -1.53): wool grip 0.27 m open, 0.34 m shut
+  theatre: [0.05, 0.15, PI],            // on the deck (y 0.9): shoulder (0.29, 2.24, 0.15): curtain grip 0.28 m
 };
 const { lorrie, cave, roman, theatre } = await S.castFrom(LOOK);
 const M = makeMoves({ place: S.place, groundAt: () => 0 });

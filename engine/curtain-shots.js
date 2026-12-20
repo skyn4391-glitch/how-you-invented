@@ -52,7 +52,7 @@ function handTo(P, side, cloth, u, v, o = {}) {
   P.root.updateMatrixWorld(true); cloth.updateMatrixWorld(true);
   const tgt = gripWorld(cloth, u, v, o.inset ?? 0.008);
   const sh = P.wp('upperarm01.' + side), d = tgt.clone().sub(sh), dist = d.length();
-  const reach = P.armLen(side) * (o.reach ?? 0.97), L = Math.min(dist, reach);
+  const reach = P.armLen(side) * (o.reach ?? 1.0), L = Math.min(dist, reach);
   const pole = P.elbowPole(side, o.out ?? 0.55, o.back ?? -0.35, o.down ?? -0.2);
   P.reachTo(side, sh.clone().addScaledVector(d.clone().normalize(), L), { part: 'fist', curl: o.curl ?? 0.82,
     dir: o.dir || V(0, 0, 1), palm: o.palm || V(0, 0, -1), pole });
@@ -78,6 +78,7 @@ const SHOTS = [
     setPanel(lerp(PANEL.open, PANEL.shut, pull));
     M.stand(lorrie, STANCE.lorrie[0], STANCE.lorrie[1], STANCE.lorrie[2], t, { hands: true, glance: false, k: 1, energy: 0.95 });
     M.bend(lorrie, -0.04 - 0.08 * pull);
+    M.settle(lorrie, 0);            // a foot 2 cm into the floor was the checker's only FLOOR failure on a person
     handTo(lorrie, 'R', C_PANEL_R, PANEL_GRIP.u, PANEL_GRIP.v, { dir: V(-0.25, 0, 1).normalize() });
     lorrie.look(lerpV(gripWorld(C_PANEL_R, PANEL_GRIP.u, PANEL_GRIP.v), S.cam.position.clone(), ss(T.shut - 0.4, T.shut + 0.2, t) * 0.7), 0.85);
     face(lorrie, 'effort', 0.95); faceOn(lorrie, t, 'smug', T.shut + 0.05, { hold: 1.0 });
@@ -92,6 +93,7 @@ const SHOTS = [
   [C(1), (t) => {
     HIDE_ALL(); CAVE.visible = true; cave.root.visible = true;
     M.stand(cave, STANCE.cave[0], STANCE.cave[1], STANCE.cave[2], t, { hands: false, glance: false, k: 2 });
+    M.settle(cave, 0);
     const up = E.sio(ss(T.drape, T.peg, t));
     // the hide swings into its pegged place as she sets the last pegs; it stays at its full pegged size the whole
     // shot, because the hands hold its upper corners from the first frame (an earlier pass grew it during the shot,
@@ -128,7 +130,8 @@ const SHOTS = [
     HIDE.userData.cracks.visible = true;
     HIDE.userData.cracks.children.forEach((c, i) => { c.scale.y = 0.25 + 0.75 * split; c.scale.x = 1 + 0.45 * split * (i % 3); });
     HIDE.updateMatrixWorld(true);
-    M.bend(cave, 0.22 + 0.2 * E.sio(ss(T.trim - 0.5, T.trim + 0.5, t)));
+    M.bend(cave, 0.30 + 0.2 * E.sio(ss(T.trim - 0.5, T.trim + 0.5, t)));
+    M.settle(cave, 0);
     life.armsIdle(cave, t, { k: 3, hands: 'down' });
     handTo(cave, 'R', HIDE, HIDE_GRIP.hem.u, HIDE_GRIP.hem.v, { dir: V(0.1, 0.6, 0.4).normalize(), palm: V(0, 0, 1) });
     cave.look(gripWorld(HIDE, HIDE_GRIP.hem.u, HIDE_GRIP.hem.v), 0.8);
@@ -146,6 +149,7 @@ const SHOTS = [
     HIDE_ALL(); ROMAN.visible = true; roman.root.visible = true;
     WOOL.visible = true; LINED.visible = false; LINING.visible = false;
     M.stand(roman, STANCE.roman[0], STANCE.roman[1], STANCE.roman[2], t, { hands: false, glance: false, k: 4 });
+    M.settle(roman, 0);
     const slide = E.sio(ss(T.slide - 0.6, T.slide + 0.9, t));
     WOOL.position.x = lerp(R_OPEN, R_SHUT, slide); WOOL.updateMatrixWorld(true);
     life.armsIdle(roman, t, { k: 4, hands: 'down' });
@@ -164,6 +168,7 @@ const SHOTS = [
     HIDE_ALL(); ROMAN.visible = true; roman.root.visible = true;
     WOOL.visible = true; LINED.visible = false; LINING.visible = false;
     M.stand(roman, STANCE.roman[0], STANCE.roman[1], STANCE.roman[2], t, { hands: false, glance: false, k: 5 });
+    M.settle(roman, 0);
     WOOL.position.x = R_SHUT; WOOL.updateMatrixWorld(true);
     life.armsIdle(roman, t, { k: 5, hands: 'down' });
     handTo(roman, 'R', WOOL, R_GRIP.u, R_GRIP.v, { dir: V(-0.4, 0, 1).normalize() });
@@ -187,6 +192,7 @@ const SHOTS = [
     WOOL.visible = false; LINED.visible = true; LINING.visible = true;
     LINED.position.x = 0.16; LINING.position.x = 0.16;          // the cloth is turned back as the turn cue runs
     M.stand(roman, STANCE.roman[0], STANCE.roman[1], STANCE.roman[2], t, { hands: false, glance: false, k: 6 });
+    M.settle(roman, 0);
     LINED.position.x = lerp(R_SHUT + 0.15, R_SHUT, E.sio(ss(T.turn - 0.4, T.turn + 0.5, t)));
     LINING.position.x = LINED.position.x; LINED.updateMatrixWorld(true); LINING.updateMatrixWorld(true);
     // One hand on the leading edge, the other arm at her side. The first pass sent the left hand up the pleats on
