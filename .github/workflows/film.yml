@@ -1,10 +1,12 @@
 name: film
 
-# Hand the finished film back into the repository.
+# Hand the finished film back where a phone can use it.
 #
-# The render puts its MP4 on the `curtain-v1` release, and a release asset is only reachable with a signed-in
-# GitHub app. This copies that asset into `shorts/curtain/curtain.mp4` on main, which the FreeMilk chat and the
-# Files tab can open on the phone, without a shell.
+# The render puts its MP4 on the `<short>-v1` release, and a release asset is only reachable with a signed-in
+# GitHub app. So this takes the film from the release, checks it is the finished one, commits it as
+# `shorts/<short>/<short>.mp4` (the chat's Files tab can open it), takes `shorts/<short>/poster.jpg` from it for
+# the chat, and puts the film on a temporary unlisted link that a browser plays -- a 35 MB H.264 is not something
+# the chat's preview shows inline.
 #
 # Run it by pushing a change to shorts/curtain/FETCH, or by hand (Actions -> film -> Run workflow).
 
@@ -28,9 +30,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  fetch:
+  film:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -57,8 +59,7 @@ jobs:
             exit 1
           fi
           # the film is only worth delivering if it is the finished one: picture and sound, ~45 s
-          ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$short.mp4" > dur.txt
-          dur=$(cat dur.txt)
+          dur=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$short.mp4")
           streams=$(ffprobe -v error -show_entries stream=codec_type -of csv=p=0 "$short.mp4" | sort -u | tr '\n' ' ')
           echo "duration ${dur}s, streams: $streams"
           awk -v d="$dur" 'BEGIN { if (d < 40 || d > 60) { print "::error::film is " d " s, not a 45 s Short"; exit 1 } }'
@@ -68,9 +69,16 @@ jobs:
           esac
           mkdir -p "shorts/$short"
           mv "$short.mp4" "shorts/$short/$short.mp4"
-          ls -l "shorts/$short/$short.mp4"
 
-      - name: Commit the film
+      - name: A still from the film, for the chat
+        run: |
+          set -euo pipefail
+          short="${{ inputs.short || 'curtain' }}"
+          ffmpeg -y -v error -ss 2 -i "shorts/$short/$short.mp4" -frames:v 1 \
+            -vf scale=540:-2 "shorts/$short/poster.jpg"
+          ls -l "shorts/$short/$short.mp4" "shorts/$short/poster.jpg"
+
+      - name: Commit the film and the still
         run: |
           set -euo pipefail
           short="${{ inputs.short || 'curtain' }}"
@@ -78,10 +86,55 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for try in 1 2 3; do
             git pull --rebase --autostash || true
-            git add -f "shorts/$short/$short.mp4"
+            git add -f "shorts/$short/$short.mp4" "shorts/$short/poster.jpg"
             if git diff --cached --quiet; then echo "the film is already in the repository"; break; fi
             dur=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "shorts/$short/$short.mp4")
             git commit -m "The $short film from the $short-v1 release ($(printf '%.1f' "$dur") s)"
             if git push; then echo "pushed"; break; fi
             echo "push rejected, retrying"; sleep 8
           done
+
+      - name: A link a phone can play
+        run: |
+          set -euo pipefail
+          short="${{ inputs.short || 'curtain' }}"
+          f="shorts/$short/$short.mp4"
+          url=""
+
+          # litterbox keeps it 72 hours, no account, unlisted address
+          url=$(curl -fsS --max-time 600 \
+            -F reqtype=fileupload -F time=72h -F "fileToUpload=@$f" \
+            https://litterbox.catbox.moe/resources/internals/api.php || true)
+          case "$url" in https://*) echo "litterbox took it" ;; *) url="" ;; esac
+
+          if [ -z "$url" ]; then
+            # tmpfiles keeps it an hour; the download form wants /dl/ in the address
+            j=$(curl -fsS --max-time 600 -F "file=@$f" https://tmpfiles.org/api/v1/upload || true)
+            url=$(printf '%s' "$j" | python -c 'import json,sys
+try:
+    u = json.load(sys.stdin)["data"]["url"]
+    print(u.replace("tmpfiles.org/", "tmpfiles.org/dl/"))
+except Exception:
+    pass' || true)
+            case "$url" in https://*) echo "tmpfiles took it" ;; *) url="" ;; esac
+          fi
+
+          if [ -z "$url" ]; then
+            url=$(curl -fsS --max-time 600 -H "User-Agent: how-you-invented/1.0" -F "file=@$f" https://0x0.st || true)
+            case "$url" in https://*) echo "0x0 took it" ;; *) url="" ;; esac
+          fi
+
+          if [ -z "$url" ]; then
+            echo "::error::no host took the film: open the release asset from the GitHub app instead"
+            exit 1
+          fi
+
+          echo "SHARE_URL=$url"
+          {
+            echo "### The $short film"
+            echo ""
+            echo "[Play it]($url)"
+            echo ""
+            echo "Temporary, unlisted address. The permanent copy is the \`$short-v1\` release, and the file in"
+            echo "\`shorts/$short/$short.mp4\`."
+          } >> "$GITHUB_STEP_SUMMARY"
