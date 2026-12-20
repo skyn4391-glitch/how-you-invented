@@ -232,7 +232,7 @@ const R_RINGS = rings(9, 2.2, ROD_R_Y, ROD_Z); ROMAN.add(R_RINGS);
 // leading edge the whole way. The grip is chest height (world 1.45 m), not the hem, because that is where a hand takes
 // a curtain. Coverage: shut (-0.30..1.00) covers the window (-0.35..0.35); open (0.10..1.40) leaves it bare.
 const R_CLOTH = { w: 1.3, h: 2.3, y: ROD_R_Y - 1.15 - 0.02, z: ROD_Z };
-const R_OPEN = 0.75, R_SHUT = 0.35;
+const R_OPEN = 0.62, R_SHUT = 0.35;   // 0.27 m of travel: the hand holds the leading edge the whole way, in reach
 const WOOL = pleatedCloth(R_CLOTH.w, R_CLOTH.h, 5, wovenMat('fabric_pattern_07', '#b8a98c'), { depth: 0.032, gather: 0.35, pinch: 0.03 });
 WOOL.position.set(R_OPEN, R_CLOTH.y, R_CLOTH.z); ROMAN.add(WOOL);
 const LINED = pleatedCloth(R_CLOTH.w, R_CLOTH.h, 13, clothMat('#7d3348'), { depth: 0.06, gather: 0.75, pinch: 0.11 });
@@ -294,15 +294,15 @@ setStageCurtain(0);
 
 // ------------------------------------------------------------ cast
 // ------------------------------------------------------------ the stance of each figure, shared with curtain-shots.js
-// A person's body space faces +z (MakeHuman), so ry = 0 puts them facing the camera, and the camera is always at
-// +z looking back at the window wall (-z). Every stance is derived from the cloth that figure's hand holds:
-// the arm reaches 0.55 m from the shoulder (handTo in curtain-shots.js clamps there), and these are all within
-// 0.47-0.56 m of their grip, so no shot asks a pose the body cannot reach.
+// ry = PI - a little: every figure FACES the cloth it is drawing. That is the fault behind the short reaches: with
+// ry near 0 they faced the camera and reached behind their own backs, so the arm ran out 6-21 cm short and the
+// forearm lay inside the sheet. Cloth planes: modern panels z -2.02, hide z -1.33, Roman wool z -1.75,
+// stage curtain z -0.13; each figure stands 0.22-0.42 m in front of its own cloth, an arm's length.
 const STANCE = {
-  lorrie: [0.46, -1.55, 0.15],     // right shoulder ~ (0.29, 1.38, -1.52): panel grip 0.47 m (open) to 0.56 m (shut)
-  cave: [0.0, -1.0, 0.0],          // shoulders (+/-0.17, 1.38, -1.0): hide corners 0.43 m; the hem 0.37 m bent
-  roman: [-0.05, -1.38, 0.0],        // right shoulder (-0.22, 1.38, -1.38): the wool grip 0.50 m (open) to 0.36 m (shut)
-  theatre: [0.12, 0.0, 0.0],          // on the deck (y 0.9): shoulder (0.29, 2.28, 0.0): curtain grip 0.36 m to 0.27 m
+  lorrie: [0.30, -1.72, PI - 0.12],     // right shoulder ~ (0.48, 1.33, -1.72): panel grip 0.34 m (open) to 0.40 (shut)
+  cave: [0.0, -0.94, PI],               // shoulders (+/-0.17, 1.35, -0.94): hide corners 0.46 m; the hem 0.44 m bent
+  roman: [-0.05, -1.32, PI],            // right shoulder (0.13, 1.33, -1.32): wool grip 0.32 m to 0.46 (the slide)
+  theatre: [0.12, 0.30, PI],            // on the deck (y 0.9): shoulder (0.30, 2.24, 0.30): curtain grip 0.37 m
 };
 const { lorrie, cave, roman, theatre } = await S.castFrom(LOOK);
 const M = makeMoves({ place: S.place, groundAt: () => 0 });
@@ -357,7 +357,7 @@ const shot = q.get('film') ? (await import('./curtain-shots.js')).install({ S, M
   WIN, WINZ, PANEL, PANEL_W, PANEL_Y, PANEL_Z, PANEL_GRIP, HIDE_GRIP, HIDE_S, HIDE_Z, MOUTH,
   R_CLOTH, R_OPEN, R_SHUT, R_GRIP, R_PLEAT, ROD_R_Y, ROD_Z, RW,
   TC_W, TC_H, TC_Y, TC_Z, TC_OPEN, TC_SHUT, T_GRIP, setPanel, setStageCurtain, RAIL_Y, STAGE_FLOOR,
-  gripWorld, gripLocal, sitOnFloor,
+  gripWorld, gripLocal, sitOnFloor, STANCE,
   TIMING, V, E, ss, clamp01, lerp, lerpV, PI, THREE }) : null;
 S.film({ check: { allow: shot?.allow || [], faces: shot?.faces || [] }, timing: TIMING, views: V_,
   reset: resetWorld, shot: shot?.shot || (() => {}), punch: shot?.punch || /^$/, sfx: shot?.sfx || [] });

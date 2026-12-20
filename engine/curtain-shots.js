@@ -18,7 +18,7 @@ const { S, M, life, lorrie, cave, roman, theatre, MODERN, CAVE, ROMAN, STAGE,
   WINZ, PANEL, PANEL_W, PANEL_GRIP, HIDE_GRIP, HIDE_S, HIDE_Z, MOUTH,
   R_CLOTH, R_OPEN, R_SHUT, R_GRIP, R_PLEAT, ROD_R_Y, RW,
   TC_W, TC_H, TC_Y, TC_OPEN, TC_SHUT, T_GRIP, setPanel, setStageCurtain, STAGE_FLOOR,
-  gripWorld, gripLocal, sitOnFloor,
+  gripWorld, gripLocal, sitOnFloor, STANCE,
   TIMING, V, E, ss, clamp01, lerp, lerpV, PI } = K;
 const { L, LE, Wd, WdE, C, END } = S.clock(TIMING);
 const cam = (t, t0, t1, p0, p1, l0, l1, fov = 40, o = {}) => { const u = (o.ease || E.sio)(clamp01((t - t0) / Math.max(0.01, t1 - t0)));
@@ -76,20 +76,22 @@ const SHOTS = [
     // gave 7 cm of camera and 14 cm of wrist in the first second, under the checker's 15 cm and 20 cm.
     const pull = E.out(clamp01(t / Math.max(0.05, T.shut)));
     setPanel(lerp(PANEL.open, PANEL.shut, pull));
-    M.stand(lorrie, 0.46, -1.55, 0.15, t, { hands: true, glance: false, k: 1, energy: 0.95 });
+    M.stand(lorrie, STANCE.lorrie[0], STANCE.lorrie[1], STANCE.lorrie[2], t, { hands: true, glance: false, k: 1, energy: 0.95 });
     M.bend(lorrie, -0.04 - 0.08 * pull);
     handTo(lorrie, 'R', C_PANEL_R, PANEL_GRIP.u, PANEL_GRIP.v, { dir: V(-0.25, 0, 1).normalize() });
     lorrie.look(lerpV(gripWorld(C_PANEL_R, PANEL_GRIP.u, PANEL_GRIP.v), S.cam.position.clone(), ss(T.shut - 0.4, T.shut + 0.2, t) * 0.7), 0.85);
     face(lorrie, 'effort', 0.95); faceOn(lorrie, t, 'smug', T.shut + 0.05, { hold: 1.0 });
     const gap = V(lerp(-0.30, 0.04, pull), 1.5, WINZ + 0.22);
-    cam(t, 0, C(1), V(0.66, 0.82, -0.7), V(0.46, 1.3, -1.2), gap.clone().add(V(0, 0.1, 0)), V(0.1, 1.48, WINZ + 0.1),
-      44, { focus: 1.5, hand: 1.1, ease: E.out }); }],
+    // three-quarter from her right and a little above, pushing in toward the gap she is closing. The first pass
+    // put the lens at (0.66, 0.82, -0.7), inside her shoulder: 0.85 out keeps her body out of the frame's left edge.
+    cam(t, 0, C(1), V(1.05, 1.12, -0.70), V(0.92, 1.05, -1.02), V(0.42, 1.34, -1.92), gap.clone().add(V(0, 0.1, 0)),
+      44, { focus: 1.6, hand: 1.1, ease: E.out }); }],
 
   // 2. THE FIRST CURTAIN. High and wide at the shelter: she sets the pegs and the hide stands over the mouth.
   // Cave figure at (0, -1.0): her hands take the hide's upper corners at (+/-0.384, 1.20, -1.33), 0.43 m away.
   [C(1), (t) => {
     HIDE_ALL(); CAVE.visible = true; cave.root.visible = true;
-    M.stand(cave, 0.0, -1.0, 0, t, { hands: false, glance: false, k: 2 });
+    M.stand(cave, STANCE.cave[0], STANCE.cave[1], STANCE.cave[2], t, { hands: false, glance: false, k: 2 });
     const up = E.sio(ss(T.drape, T.peg, t));
     // the hide swings into its pegged place as she sets the last pegs; it stays at its full pegged size the whole
     // shot, because the hands hold its upper corners from the first frame (an earlier pass grew it during the shot,
@@ -115,7 +117,7 @@ const SHOTS = [
   // It bent forward 0.35 to look under: shoulder about (0.17, 1.28, -1.18), hem grip at (0.18, 0.94, -1.33), 0.37 m.
   [C(2), (t) => {
     HIDE_ALL(); CAVE.visible = true; cave.root.visible = true;
-    M.stand(cave, 0.06, -1.0, 0, t, { hands: false, glance: false, k: 3 });
+    M.stand(cave, STANCE.cave[0] + 0.06, STANCE.cave[1], STANCE.cave[2], t, { hands: false, glance: false, k: 3 });
     HIDE.scale.setScalar(HIDE_S * 0.96);
     HIDE.position.set(0, 0.16, HIDE_Z);                 // it has pulled up short of the ground
     HIDE.rotation.z = 0.02;
@@ -130,9 +132,11 @@ const SHOTS = [
     handTo(cave, 'R', HIDE, HIDE_GRIP.hem.u, HIDE_GRIP.hem.v, { dir: V(0.1, 0.6, 0.4).normalize(), palm: V(0, 0, 1) });
     cave.look(gripWorld(HIDE, HIDE_GRIP.hem.u, HIDE_GRIP.hem.v), 0.8);
     face(cave, 'worried', 0.9); faceOn(cave, t, 'disgust', T.crack + 0.2, { hold: 1.2 });
-    // from below, looking up at the hem: the cracks and the daylight under it fill the frame
-    cam(t, C(2), C(3), V(0.52, 0.5, -0.15), V(0.36, 0.66, -0.62), V(0.26, 0.34, MOUTH.z + 0.12), V(0.14, 0.44, MOUTH.z + 0.1),
-      40, { focus: 1.1, hand: 0.9 }); }],
+    // a hand's width from the hem, low, so the cracks and the daylight under the edge fill the frame and her
+    // fingers are on the cloth. The earlier lens sat so low and so far right that the sheet read as a wall and
+    // only her legs were in shot.
+    cam(t, C(2), C(3), V(0.86, 0.92, -0.62), V(0.72, 0.80, -0.86), V(0.20, 0.96, -1.30), V(0.16, 0.90, -1.30),
+      38, { focus: 0.78, hand: 0.9 }); }],
 
   // 4. THE ROMANS. Wool on a rod, sliding on iron rings. Over the shoulder, then down onto the rings.
   // Roman figure at (-0.05, -1.38): her right shoulder is at (-0.22, 1.38, -1.38); the grip (chest height, the
@@ -140,7 +144,7 @@ const SHOTS = [
   [C(3), (t) => {
     HIDE_ALL(); ROMAN.visible = true; roman.root.visible = true;
     WOOL.visible = true; LINED.visible = false; LINING.visible = false;
-    M.stand(roman, -0.05, -1.38, 0, t, { hands: false, glance: false, k: 4 });
+    M.stand(roman, STANCE.roman[0], STANCE.roman[1], STANCE.roman[2], t, { hands: false, glance: false, k: 4 });
     const slide = E.sio(ss(T.slide - 0.6, T.slide + 0.9, t));
     WOOL.position.x = lerp(R_OPEN, R_SHUT, slide); WOOL.updateMatrixWorld(true);
     life.armsIdle(roman, t, { k: 4, hands: 'down' });
@@ -158,18 +162,22 @@ const SHOTS = [
   [C(4), (t) => {
     HIDE_ALL(); ROMAN.visible = true; roman.root.visible = true;
     WOOL.visible = true; LINED.visible = false; LINING.visible = false;
-    M.stand(roman, -0.05, -1.38, 0, t, { hands: false, glance: false, k: 5 });
+    M.stand(roman, STANCE.roman[0], STANCE.roman[1], STANCE.roman[2], t, { hands: false, glance: false, k: 5 });
     WOOL.position.x = R_SHUT; WOOL.updateMatrixWorld(true);
     life.armsIdle(roman, t, { k: 5, hands: 'down' });
     handTo(roman, 'R', WOOL, R_GRIP.u, R_GRIP.v, { dir: V(-0.4, 0, 1).normalize() });
     roman.look(gripWorld(WOOL, R_GRIP.u, R_GRIP.v), 0.8);
     face(roman, 'worried', 0.85); faceOn(roman, t, 'disgust', T.lift + 0.5, { hold: 1.0 });
-    // tight on the weave with the window behind it, then back to her face as she says what the sun does
+    // tight on the backlit weave, then three-quarter on her face as she says what the sun does. She faces the
+    // cloth now, so the face beat is shot from beside her, not from in front of her back: the old move ended with
+    // the lens behind her head, which read as the back of a wig.
     const back = E.out(clamp01((t - C(4)) / Math.max(0.9, LE(4) - C(4))));
-    const weave = WOOL.localToWorld(V(-0.4, 0.1, 0.1));
-    const head = roman.wp('head').add(roman.toWorldDir(0.1, -0.16, 0.55));
-    cam(t, C(4), C(5), lerpV(weave.clone().add(V(0, 0, -0.55)), head, back), head, weave,
-      roman.wp('spine05').add(V(0, 0.06, 0)), 40, { focus: lerp(0.5, 1.3, back), hand: 0.8 }); }],
+    const weaveP = gripWorld(WOOL, 0.35, 0.55);
+    const face = roman.wp('head').add(roman.toWorldDir(0.02, -0.05, 0.12));
+    const side = V(0.88, 1.46, -1.28);
+    cam(t, C(4), C(5), lerpV(weaveP.clone().add(V(0, 0, 0.26)), side, back),
+      lerpV(weaveP.clone(), face, back), lerpV(weaveP.clone(), face, back), face, 40,
+      { focus: lerp(0.45, 1.2, back), hand: 0.8 }); }],
 
   // 6. THE FIX. The cloth turned back: the lining, and the pleats in the top edge. From below, looking up.
   // The pleat grip is at chest height on the top edge (local (-0.25, 0.35, 0.06)), 0.50 m from her left shoulder.
@@ -177,13 +185,13 @@ const SHOTS = [
     HIDE_ALL(); ROMAN.visible = true; roman.root.visible = true;
     WOOL.visible = false; LINED.visible = true; LINING.visible = true;
     LINED.position.x = 0.16; LINING.position.x = 0.16;          // the cloth is turned back as the turn cue runs
-    M.stand(roman, -0.05, -1.38, 0, t, { hands: false, glance: false, k: 6 });
+    M.stand(roman, STANCE.roman[0], STANCE.roman[1], STANCE.roman[2], t, { hands: false, glance: false, k: 6 });
     LINED.position.x = lerp(R_SHUT + 0.15, R_SHUT, E.sio(ss(T.turn - 0.4, T.turn + 0.5, t)));
     LINING.position.x = LINED.position.x; LINED.updateMatrixWorld(true); LINING.updateMatrixWorld(true);
-    // the right hand takes the leading edge; the left runs up the pleats. Her left arm crossing her body was
-    // 5.4 cm inside her own chest (the checker's SELF at 0:16.8-0:18.8), so that elbow is held wide and low.
+    // One hand on the leading edge, the other arm at her side. The first pass sent the left hand up the pleats on
+    // the far side of the cloth: her arm crossed her own chest and then lay inside the curtain. The pleats are shown
+    // by the camera instead, which is where they belong.
     handTo(roman, 'R', LINED, R_GRIP.u, R_GRIP.v, { dir: V(-0.45, 0.1, 1).normalize() });
-    handTo(roman, 'L', LINED, R_PLEAT.u, R_PLEAT.v, { dir: V(0, 1, 0), palm: V(0, 0, 1), out: 0.95, back: -0.1, down: -0.45 });
     const pleat = gripWorld(LINED, R_PLEAT.u, R_PLEAT.v);
     roman.look(lerpV(gripWorld(LINED, R_GRIP.u, R_GRIP.v), pleat, ss(T.folds - 0.4, T.folds + 0.4, t)), 0.85);
     face(roman, 'happy', 0.8); faceOn(roman, t, 'smug', T.folds, { hold: 1.2 });
@@ -198,7 +206,7 @@ const SHOTS = [
   // at (y 2.25, z -0.14): 0.36 m -> 0.27 m from her shoulder. One arm's stroke (0.55 m of travel).
   [C(6), (t) => {
     HIDE_ALL(); STAGE.visible = true; theatre.root.visible = true;
-    M.stand(theatre, 0.14, 0.0, 0, t, { hands: false, glance: false, k: 7 });
+    M.stand(theatre, STANCE.theatre[0], STANCE.theatre[1], STANCE.theatre[2], t, { hands: false, glance: false, k: 7 });
     theatre.root.position.y = STAGE_FLOOR;
     theatre.root.updateMatrixWorld(true);
     const draw = E.sio(ss(T.draw - 0.5, T.across, t));
@@ -217,7 +225,10 @@ const SHOTS = [
     HIDE_ALL(); MODERN.visible = true; lorrie.root.visible = true;
     const open = E.sio(ss(T.open - 0.7, T.open + 0.5, t));
     setPanel(lerp(PANEL.shut, PANEL.open, open));
-    M.stand(lorrie, 0.46, -1.55, 0.15, t, { hands: false, glance: false, k: 8 });
+    // she draws the panel open facing the window, then turns to the lens for the last line: the body turns with
+    // her, instead of her head turning 170 degrees over a shoulder that never moves.
+    const turn = E.sio(ss(T.open + 0.05, T.open + 0.75, t));
+    M.stand(lorrie, STANCE.lorrie[0], STANCE.lorrie[1], lerp(STANCE.lorrie[2], 0.18, turn), t, { hands: false, glance: false, k: 8 });
     handTo(lorrie, 'R', C_PANEL_R, PANEL_GRIP.u, PANEL_GRIP.v, { dir: V(-0.25, 0, 1).normalize() });
     // let go: the arm comes back to her side instead of jumping there on the last frame
     const rest = ss(T.open, T.open + 0.4, t);
@@ -226,11 +237,13 @@ const SHOTS = [
     lorrie.look(lerpV(gripWorld(C_PANEL_R, PANEL_GRIP.u, PANEL_GRIP.v), S.cam.position.clone(), 0.3 + 0.7 * lens), 0.85);
     if (lens > 0.4) lorrie.eyes(S.cam.position.clone());
     face(lorrie, 'happy', 0.75); faceOn(lorrie, t, 'smug', T.lens + 0.15, { hold: 1.4 });
-    // wide enough for the window and the light coming back in, then in to her for the last line
+    // wide enough for the window and the light coming back in, then a gentle push in to her for the last line. The
+    // old end of the move finished 0.5 m from her head at fov 44 and cut her crown off: it stops at 0.62 now, and
+    // the look point sits at her eye line rather than below it.
     const inU = E.out(clamp01((t - C(7)) / 2.4));
-    cam(t, C(7), END, V(0.6, 1.42, -0.55), V(0.5, 1.5, -1.0), V(0.0, 1.45, WINZ + 0.1),
-      lerpV(V(0.0, 1.45, WINZ + 0.1), lorrie.wp('head').add(V(0, -0.12, 0)), 0.8 * inU), 44,
-      { focus: lerp(1.9, 1.2, inU), hand: 1 }); }],
+    cam(t, C(7), END, V(0.72, 1.40, -0.45), V(0.66, 1.44, -0.72), V(0.10, 1.44, WINZ + 0.1),
+      lerpV(V(0.10, 1.44, WINZ + 0.1), lorrie.wp('head').add(V(0, -0.06, 0)), 0.62 * inU), 46,
+      { focus: lerp(1.9, 1.3, inU), hand: 1 }); }],
 ];
 
 // A real recorded sound on every contact the story makes, the first before 0.5 s (the hook rule). These are the
