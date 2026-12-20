@@ -1,0 +1,87 @@
+name: film
+
+# Hand the finished film back into the repository.
+#
+# The render puts its MP4 on the `curtain-v1` release, and a release asset is only reachable with a signed-in
+# GitHub app. This copies that asset into `shorts/curtain/curtain.mp4` on main, which the FreeMilk chat and the
+# Files tab can open on the phone, without a shell.
+#
+# Run it by pushing a change to shorts/curtain/FETCH, or by hand (Actions -> film -> Run workflow).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'shorts/curtain/FETCH'
+  workflow_dispatch:
+    inputs:
+      short:
+        description: Short to take the film for (its release is <short>-v1)
+        required: false
+        default: curtain
+
+permissions:
+  contents: write
+
+concurrency:
+  group: film
+  cancel-in-progress: true
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Take the film from the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          short="${{ inputs.short || 'curtain' }}"
+          tag="$short-v1"
+          gh release download "$tag" --pattern "$short.mp4" --dir .
+          size=$(stat -c %s "$short.mp4")
+          echo "took $short.mp4 from $tag: $size bytes"
+          # git refuses a single file past 100 MB, and a Short has no business being that heavy
+          if [ "$size" -gt 94371840 ]; then
+            echo "::error::$short.mp4 is $size bytes, too heavy to commit"
+            exit 1
+          fi
+          # the film is only worth delivering if it is the finished one: picture and sound, ~45 s
+          ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$short.mp4" > dur.txt
+          dur=$(cat dur.txt)
+          streams=$(ffprobe -v error -show_entries stream=codec_type -of csv=p=0 "$short.mp4" | sort -u | tr '\n' ' ')
+          echo "duration ${dur}s, streams: $streams"
+          awk -v d="$dur" 'BEGIN { if (d < 40 || d > 60) { print "::error::film is " d " s, not a 45 s Short"; exit 1 } }'
+          case "$streams" in
+            *audio*) ;;
+            *) echo "::error::$short.mp4 carries no audio"; exit 1 ;;
+          esac
+          mkdir -p "shorts/$short"
+          mv "$short.mp4" "shorts/$short/$short.mp4"
+          ls -l "shorts/$short/$short.mp4"
+
+      - name: Commit the film
+        run: |
+          set -euo pipefail
+          short="${{ inputs.short || 'curtain' }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for try in 1 2 3; do
+            git pull --rebase --autostash || true
+            git add -f "shorts/$short/$short.mp4"
+            if git diff --cached --quiet; then echo "the film is already in the repository"; break; fi
+            dur=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "shorts/$short/$short.mp4")
+            git commit -m "The $short film from the $short-v1 release ($(printf '%.1f' "$dur") s)"
+            if git push; then echo "pushed"; break; fi
+            echo "push rejected, retrying"; sleep 8
+          done
