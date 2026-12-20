@@ -110,12 +110,7 @@ jobs:
           if [ -z "$url" ]; then
             # tmpfiles keeps it an hour; the download form wants /dl/ in the address
             j=$(curl -fsS --max-time 600 -F "file=@$f" https://tmpfiles.org/api/v1/upload || true)
-            url=$(printf '%s' "$j" | python -c 'import json,sys
-try:
-    u = json.load(sys.stdin)["data"]["url"]
-    print(u.replace("tmpfiles.org/", "tmpfiles.org/dl/"))
-except Exception:
-    pass' || true)
+            url=$(printf '%s' "$j" | python -c 'import json,sys;print(json.load(sys.stdin)["data"]["url"].replace("tmpfiles.org/","tmpfiles.org/dl/"))' 2>/dev/null || true)
             case "$url" in https://*) echo "tmpfiles took it" ;; *) url="" ;; esac
           fi
 
