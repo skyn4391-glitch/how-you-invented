@@ -110,9 +110,18 @@ jobs:
           done
 
           if [ -z "$url" ]; then
-            # 0x0 keeps it a year, unlisted
-            url=$(curl -fsS --max-time 600 -H "User-Agent: how-you-invented/1.0" -F "file=@$f" https://0x0.st || true)
-            case "$url" in https://*) echo "0x0 took it" ;; *) url="" ;; esac
+            # bashupload keeps it three days
+            out=$(curl -sS --max-time 600 -T "$f" https://bashupload.com/ || true)
+            echo "$out" | tail -5
+            url=$(printf '%s' "$out" | grep -o 'https://bashupload.com/[^ ]*' | head -1 || true)
+            case "$url" in https://*) echo "bashupload took it" ;; *) url="" ;; esac
+          fi
+
+          if [ -z "$url" ]; then
+            # file.io keeps it until it has been downloaded once
+            j=$(curl -fsS --max-time 600 -F "file=@$f" https://file.io || true)
+            url=$(printf '%s' "$j" | python -c 'import json,sys;print(json.load(sys.stdin)["link"])' 2>/dev/null || true)
+            case "$url" in https://*) echo "file.io took it" ;; *) url="" ;; esac
           fi
 
           if [ -z "$url" ]; then
