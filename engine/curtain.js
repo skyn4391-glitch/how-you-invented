@@ -122,7 +122,7 @@ const ROD_Y = 2.72;
 // and the hand holds the leading edge the whole way, so a longer pull dragged the cloth across her forearm
 // (the check measured the sheet 12 cm through it). 0.62 leaves a hand's width of daylight between the panels.
 const PANEL_W = 1.05, PANEL_H = 2.55, PANEL_Z = WINZ + 0.16, PANEL_Y = ROD_Y - PANEL_H / 2 - 0.03;
-const PANEL = { open: 0.62, shut: 0.44 };
+const PANEL = { open: 0.58, shut: 0.44 };
 const C_PANEL_R = pleatedCloth(PANEL_W, PANEL_H, 11, clothMat('#5d4a63'), { depth: 0.05, gather: 0.6 });
 const C_PANEL_L = pleatedCloth(PANEL_W, PANEL_H, 11, clothMat('#5d4a63'), { depth: 0.05, gather: 0.6 });
 for (const p of [C_PANEL_R, C_PANEL_L]) { p.position.set(0, PANEL_Y, PANEL_Z); MODERN.add(p); }

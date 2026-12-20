@@ -53,7 +53,10 @@ function handTo(P, side, cloth, u, v, o = {}) {
   const tgt = gripWorld(cloth, u, v, o.inset ?? 0.008);
   const sh = P.wp('upperarm01.' + side), d = tgt.clone().sub(sh), dist = d.length();
   const reach = P.armLen(side) * (o.reach ?? 1.0), L = Math.min(dist, reach);
-  const pole = P.elbowPole(side, o.out ?? 0.55, o.back ?? -0.35, o.down ?? -0.2);
+  // The elbow is held toward the ROOM, which is `o.back` in body space: the figure faces its cloth, so +z of the
+  // body points at the wall and the room is behind it. The old pole pushed the elbow at -0.35 along that axis, i.e.
+  // straight into the sheet: the check measured the forearm 12 cm through the hide, the wool and the lining.
+  const pole = P.elbowPole(side, o.out ?? 0.55, o.back ?? 0.55, o.down ?? -0.2);
   P.reachTo(side, sh.clone().addScaledVector(d.clone().normalize(), L), { part: 'fist', curl: o.curl ?? 0.82,
     dir: o.dir || V(0, 0, 1), palm: o.palm || V(0, 0, -1), pole });
   P.touch('fist.' + side, cloth, gripLocal(cloth, tgt));
@@ -216,6 +219,10 @@ const SHOTS = [
     M.stand(theatre, STANCE.theatre[0], STANCE.theatre[1], STANCE.theatre[2], t, { hands: false, glance: false, k: 7 });
     theatre.root.position.y = STAGE_FLOOR;
     theatre.root.updateMatrixWorld(true);
+    // she leans into the pull, so the hook frame moves: the first second of the film had 13 cm of movement, under
+    // the checker's 20, once the stances stopped wobbling the body around
+    const lean = E.sio(ss(T.draw - 0.7, T.across, t));
+    M.bend(theatre, 0.10 + 0.16 * lean);
     const draw = E.sio(ss(T.draw - 0.5, T.across, t));
     setStageCurtain(draw);
     T_CURTAIN.updateMatrixWorld(true);
