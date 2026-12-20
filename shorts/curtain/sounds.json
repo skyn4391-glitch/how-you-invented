@@ -1,13 +1,13 @@
 {
  "cloth_flop": {
-  "id": 518970,
-  "mp3": "https://cdn.freesound.org/previews/518/518970_5408716-hq.mp3",
+  "id": 729558,
+  "mp3": "https://cdn.freesound.org/previews/729/729558_15664924-hq.mp3",
   "where": "hit",
   "len": 0.6,
   "gain": -6,
-  "lic": "by",
-  "user": "andersmmg",
-  "title": "Cloth Interaction"
+  "lic": "cc0",
+  "user": "bufoaudio",
+  "title": "CLOTHFlp-Cloth Flop (balan\u00e7ando tecido)_BSL_CalorDoCao"
  },
  "curtain_close": {
   "id": 708206,
@@ -20,34 +20,34 @@
   "title": "Opening and Closing of Curtains: Plastic curtain rail, fast opening and closing, ruffle of fabric. Recorded with ZoomH6, with Rifle Microphone, EQ used to remove low frequencies sound."
  },
  "curtain_draw": {
-  "id": 708206,
-  "mp3": "https://cdn.freesound.org/previews/708/708206_14710317-hq.mp3",
-  "where": "hit",
-  "len": 0.6,
-  "gain": -6,
-  "lic": "cc0",
-  "user": "Kate_is_yellow",
-  "title": "Opening and Closing of Curtains: Plastic curtain rail, fast opening and closing, ruffle of fabric. Recorded with ZoomH6, with Rifle Microphone, EQ used to remove low frequencies sound."
- },
- "dry_crack": {
-  "id": 266657,
-  "mp3": "https://cdn.freesound.org/previews/266/266657_670687-hq.mp3",
+  "id": 518970,
+  "mp3": "https://cdn.freesound.org/previews/518/518970_5408716-hq.mp3",
   "where": "hit",
   "len": 0.6,
   "gain": -6,
   "lic": "by",
-  "user": "Eelke",
-  "title": "leather handle"
+  "user": "andersmmg",
+  "title": "Cloth Interaction"
  },
- "fabric_touch": {
-  "id": 275748,
-  "mp3": "https://cdn.freesound.org/previews/275/275748_4704144-hq.mp3",
+ "dry_crack": {
+  "id": 449870,
+  "mp3": "https://cdn.freesound.org/previews/449/449870_1954411-hq.mp3",
   "where": "hit",
   "len": 0.6,
   "gain": -6,
   "lic": "cc0",
-  "user": "joeboarder14",
-  "title": "Kung Fu Clothes Hits and Clothing Sounds.wav"
+  "user": "YellowTree",
+  "title": "Sensitone Steel Snare"
+ },
+ "fabric_touch": {
+  "id": 863337,
+  "mp3": "https://cdn.freesound.org/previews/863/863337_262-hq.mp3",
+  "where": "hit",
+  "len": 0.6,
+  "gain": -6,
+  "lic": "by",
+  "user": "alexarje",
+  "title": "Jingle bells (SoundAction 358)"
  },
  "leather_move": {
   "id": 516224,
@@ -60,53 +60,53 @@
   "title": "Fabric Interactions"
  },
  "metal_clank": {
-  "id": 795493,
-  "mp3": "https://cdn.freesound.org/previews/795/795493_3797507-hq.mp3",
+  "id": 411576,
+  "mp3": "https://cdn.freesound.org/previews/411/411576_5121236-hq.mp3",
   "where": "hit",
-  "len": 0.12,
+  "len": 0.6,
   "gain": -6,
-  "lic": "cc0",
-  "user": "Logicogonist",
-  "title": "trigger 1x"
+  "lic": "by",
+  "user": "InspectorJ",
+  "title": "Alto Gong, Metal Hit, B (H1).wav"
  },
  "music_bed": {
-  "id": 31354,
-  "mp3": "https://cdn.freesound.org/previews/31/31354_95609-hq.mp3",
+  "id": 688616,
+  "mp3": "https://cdn.freesound.org/previews/688/688616_2472317-hq.mp3",
   "where": "hit",
   "len": 0.6,
   "gain": -6,
-  "lic": "by",
-  "user": "UncleSigmund",
-  "title": "thump2.wav"
+  "lic": "cc0",
+  "user": "rhapsodize",
+  "title": "tamborine_swish_rhapsodize.wav"
  },
  "rings_slide": {
-  "id": 254713,
-  "mp3": "https://cdn.freesound.org/previews/254/254713_4718812-hq.mp3",
+  "id": 119878,
+  "mp3": "https://cdn.freesound.org/previews/119/119878_1059930-hq.mp3",
   "where": "hit",
   "len": 0.6,
   "gain": -6,
-  "lic": "cc0",
-  "user": "GreekIrish",
-  "title": "Projector Button Push.wav"
+  "lic": "by",
+  "user": "cmusounddesign",
+  "title": "BC arrow shoot.wav"
  },
  "wood_knock": {
-  "id": 704935,
-  "mp3": "https://cdn.freesound.org/previews/704/704935_13867041-hq.mp3",
+  "id": 34263,
+  "mp3": "https://cdn.freesound.org/previews/34/34263_23118-hq.mp3",
   "where": "hit",
   "len": 0.6,
   "gain": -6,
-  "lic": "cc0",
-  "user": "AidanSounds",
-  "title": "Wooden Tap"
+  "lic": "by",
+  "user": "ddohler",
+  "title": "door_slams_r.wav"
  },
  "_music": {
-  "id": 31354,
-  "mp3": "https://cdn.freesound.org/previews/31/31354_95609-hq.mp3",
+  "id": 688616,
+  "mp3": "https://cdn.freesound.org/previews/688/688616_2472317-hq.mp3",
   "where": "hit",
-  "len": 6.0,
+  "len": 4.1,
   "gain": -22,
-  "lic": "by",
-  "user": "UncleSigmund",
-  "title": "thump2.wav"
+  "lic": "cc0",
+  "user": "rhapsodize",
+  "title": "tamborine_swish_rhapsodize.wav"
  }
 }
