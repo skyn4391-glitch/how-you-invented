@@ -101,20 +101,19 @@ jobs:
           f="shorts/$short/$short.mp4"
           url=""
 
-          # catbox keeps it for good and serves the bytes itself, so a browser plays it instead of offering a
-          # download page full of adverts
-          url=$(curl -fsS --max-time 900 -F reqtype=fileupload -F "fileToUpload=@$f" \
-            https://catbox.moe/user/api.php || true)
-          case "$url" in
-            https://files.catbox.moe/*.mp4) echo "catbox took it" ;;
-            *) echo "catbox said: $url"; url="" ;;
+          # pixeldrain keeps it sixty days and hands back the bytes, so a browser plays it
+          id=$(curl -fsS --max-time 900 -X POST -F "file=@$f" https://pixeldrain.com/api/file || true)
+          id=$(printf '%s' "$id" | python -c 'import json,sys;print(json.load(sys.stdin)["id"])' 2>/dev/null || true)
+          case "$id" in
+            ?*) echo "pixeldrain took it"; url="https://pixeldrain.com/api/file/$id?download" ;;
+            *) url="" ;;
           esac
 
           if [ -z "$url" ]; then
-            # filebin keeps it six days
+            # filebin keeps it six days; the file's name goes in the path
             bin=$(od -An -tx1 -N8 /dev/urandom | tr -d ' \n')
-            curl -sS --max-time 900 -X POST -H "filename: $short.mp4" -H "Content-Type: application/octet-stream" \
-              --data-binary "@$f" "https://filebin.net/$bin" >/dev/null || true
+            curl -sS --max-time 900 -X POST -H "Content-Type: application/octet-stream" \
+              --data-binary "@$f" "https://filebin.net/$bin/$short.mp4" >/dev/null || true
             url="https://filebin.net/$bin/$short.mp4"
             if curl -fsS -o /dev/null --max-time 120 -r 0-1024 "$url" 2>/dev/null; then
               echo "filebin took it"
@@ -124,12 +123,12 @@ jobs:
           fi
 
           if [ -z "$url" ]; then
-            # pixeldrain keeps it sixty days
-            id=$(curl -fsS --max-time 900 -T "$f" https://pixeldrain.com/api/file || true)
-            id=$(printf '%s' "$id" | python -c 'import json,sys;print(json.load(sys.stdin)["id"])' 2>/dev/null || true)
-            case "$id" in
-              ?*) echo "pixeldrain took it"; url="https://pixeldrain.com/api/file/$id?download" ;;
-              *) url="" ;;
+            # catbox keeps it for good, when it will take a runner's address at all
+            url=$(curl -fsS --max-time 900 -F reqtype=fileupload -F "fileToUpload=@$f" \
+              https://catbox.moe/user/api.php || true)
+            case "$url" in
+              https://files.catbox.moe/*.mp4) echo "catbox took it" ;;
+              *) echo "catbox said: $url"; url="" ;;
             esac
           fi
 
