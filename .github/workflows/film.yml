@@ -101,22 +101,25 @@ jobs:
           f="shorts/$short/$short.mp4"
           url=""
 
-          # litterbox keeps it 72 hours, no account, unlisted address
-          url=$(curl -fsS --max-time 600 \
-            -F reqtype=fileupload -F time=72h -F "fileToUpload=@$f" \
-            https://litterbox.catbox.moe/resources/internals/api.php || true)
-          case "$url" in https://*) echo "litterbox took it" ;; *) url="" ;; esac
+          # litterbox keeps it 72 hours, no account, unlisted address; it answers 500 now and then, so retry it
+          for try in 1 2 3; do
+            url=$(curl -fsS --max-time 600 \
+              -F reqtype=fileupload -F time=72h -F "fileToUpload=@$f" \
+              https://litterbox.catbox.moe/resources/internals/api.php || true)
+            case "$url" in https://*) echo "litterbox took it (try $try)"; break ;; *) url=""; sleep 10 ;; esac
+          done
+
+          if [ -z "$url" ]; then
+            # 0x0 keeps it a year, unlisted
+            url=$(curl -fsS --max-time 600 -H "User-Agent: how-you-invented/1.0" -F "file=@$f" https://0x0.st || true)
+            case "$url" in https://*) echo "0x0 took it" ;; *) url="" ;; esac
+          fi
 
           if [ -z "$url" ]; then
             # tmpfiles keeps it an hour; the download form wants /dl/ in the address
             j=$(curl -fsS --max-time 600 -F "file=@$f" https://tmpfiles.org/api/v1/upload || true)
             url=$(printf '%s' "$j" | python -c 'import json,sys;print(json.load(sys.stdin)["data"]["url"].replace("tmpfiles.org/","tmpfiles.org/dl/"))' 2>/dev/null || true)
             case "$url" in https://*) echo "tmpfiles took it" ;; *) url="" ;; esac
-          fi
-
-          if [ -z "$url" ]; then
-            url=$(curl -fsS --max-time 600 -H "User-Agent: how-you-invented/1.0" -F "file=@$f" https://0x0.st || true)
-            case "$url" in https://*) echo "0x0 took it" ;; *) url="" ;; esac
           fi
 
           if [ -z "$url" ]; then
