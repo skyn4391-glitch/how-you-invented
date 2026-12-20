@@ -51,6 +51,26 @@ function pleatedCloth(w, h, folds, mat, o = {}) {
   return grp;
 }
 const clothMat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.94, metalness: 0, side: THREE.DoubleSide, ...o });
+
+// A grip point ON a hanging cloth, measured from the cloth itself instead of typed into its local space.
+// u runs across it (0 = its -x edge, 1 = its +x edge), v up it (0 = hem, 1 = top edge), and the point sits on the
+// face turned toward the room. Typed local constants were the fault behind the grips the checker found metres off
+// a cloth (a hand 2.74 m from the hide it was supposedly holding): a fraction of the cloth's own box cannot miss.
+const gripWorld = (cloth, u, v, inset = 0.008) => {
+  cloth.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(cloth);
+  return V(b.min.x + (b.max.x - b.min.x) * u, b.min.y + (b.max.y - b.min.y) * v, b.max.z - inset);
+};
+// the same point in the cloth's own space: P.touch() records it, and the checker compares it against the fist
+const gripLocal = (cloth, p) => cloth.worldToLocal(p.clone());
+// stand a thing on the floor: lift it until its lowest point is just clear of the ground. A hide pegged with a
+// slight roll had its low corner 6.7 cm into the dirt (the checker's FLOOR at 0:05.2-0:08.8).
+const sitOnFloor = (obj, gap = 0.006) => {
+  obj.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(obj);
+  if (b.min.y < gap) { obj.position.y += gap - b.min.y; obj.updateMatrixWorld(true); }
+  return obj;
+};
 const wovenMat = (name, color) => { const mm = phMat(name, { color, ns: 0.7 }); mm.side = THREE.DoubleSide; mm.roughness = 0.95; return mm; };
 
 // a rod with its two wall brackets. Marked fixed: a fitting screwed to a wall is never "floating" (check.js FLOAT).
@@ -114,7 +134,8 @@ MODERN.add(rod(3.3, ROD_Y, PANEL_Z, 0.018, '#2e2a27'));
 const setPanel = (x) => { C_PANEL_R.position.x = x; C_PANEL_L.position.x = -x;
   C_PANEL_R.updateMatrixWorld(true); C_PANEL_L.updateMatrixWorld(true); };
 setPanel(PANEL.open);
-const panelGrip = (dy = 0.02) => V(-PANEL_W / 2 + 0.06, dy, 0.06);     // in the panel's own space
+// the panel's grip: its inner (leading) edge, at chest height. As a fraction of the panel: u 0.06, v 0.51.
+const PANEL_GRIP = { u: 0.06, v: 0.51 };
 
 // ------------------------------------------------------------ SET 2/3: the mouth of a rock shelter
 const CAVE = new THREE.Group(); scene.add(CAVE);
@@ -169,13 +190,10 @@ const HIDE = new THREE.Group(); CAVE.add(HIDE);
   }
 }
 const HIDE_S = 0.68, HIDE_Z = MOUTH.z + 0.1;
-// Grips on the hide, in the group's own space: the group's origin is the hide's bottom edge and the shape sits
-// 1.0 above it inside the group, so a shape point at y is at group y + 1.0. At 0.68 the upper corners land at
-// world (+/-0.42, 1.29): chest height on each side, an easy reach for a figure standing at (0, -1.15).
-// left/right are the hide's upper corners, hem is the lower edge she lifts (all in the group's own space, which
-// is 1.0 above the shape, so a shape point at y is at group y + 1.0). At 0.68 the corners are at world (+/-0.42,
-// 1.31) and the hem at (0.20, 0.94 once it has dried and lifted): all within 0.55 m of the shoulders below.
-const HIDE_GRIP = { left: V(-0.62, 1.90, 0.03), right: V(0.62, 1.90, 0.03), hem: V(0.30, 1.35, 0.03) };
+// Grips on the hide, as fractions of the hide itself (see gripWorld): the two upper corners, and the hem she lifts.
+// At 0.68 the hide is 1.16 m wide and 1.40 m tall, so u 0.04 / 0.96 are its corners at about 1.31 m, chest height
+// for a figure at (0, -1.15), and v 0.62 is the lower edge once it has dried and pulled up.
+const HIDE_GRIP = { left: { u: 0.04, v: 0.93 }, right: { u: 0.96, v: 0.93 }, hem: { u: 0.60, v: 0.62 } };
 const PEGS = new THREE.Group(); CAVE.add(PEGS);
 {
   const pegM = std({ color: '#5a4326', roughness: 0.9 });
@@ -221,7 +239,8 @@ const LINED = pleatedCloth(R_CLOTH.w, R_CLOTH.h, 13, clothMat('#7d3348'), { dept
 LINED.position.set(R_SHUT, R_CLOTH.y, R_CLOTH.z); ROMAN.add(LINED); LINED.visible = false;
 const LINING = pleatedCloth(R_CLOTH.w - 0.04, R_CLOTH.h - 0.04, 13, clothMat('#d8c9a8'), { depth: 0.055, gather: 0.72, pinch: 0.11 });
 LINING.position.set(R_SHUT, R_CLOTH.y, R_CLOTH.z - 0.03); ROMAN.add(LINING); LINING.visible = false;
-const rGrip = (dy = 0.02) => V(-R_CLOTH.w / 2 + 0.05, dy, 0.06);
+// its grip: the leading edge at chest height, as a fraction of the cloth, and the top pleats she runs a hand over
+const R_GRIP = { u: 0.04, v: 0.52 }, R_PLEAT = { u: 0.30, v: 0.65 };
 
 // ------------------------------------------------------------ SET 7: the stage
 const STAGE = new THREE.Group(); scene.add(STAGE);
@@ -269,7 +288,8 @@ T_CURTAIN2.userData.asm = true;
 STAGE.add(rod(9.2, RAIL_Y, TC_Z, 0.03, '#2b2118'));
 const setStageCurtain = (u) => { T_CURTAIN.position.x = lerp(TC_OPEN, TC_SHUT, u); T_CURTAIN2.position.x = -T_CURTAIN.position.x;
   T_CURTAIN.updateMatrixWorld(true); T_CURTAIN2.updateMatrixWorld(true); };
-const tGrip = () => V(-TC_W / 2 + 0.05, -0.53, 0.06);
+// its grip: the near half's leading edge, at hand height on the deck. u 0.04, v 0.32 = world 2.26 m.
+const T_GRIP = { u: 0.04, v: 0.32 };
 setStageCurtain(0);
 
 // ------------------------------------------------------------ cast
@@ -334,9 +354,10 @@ for (const p of [HIDE, WOOL, LINED, LINING, T_CURTAIN, T_CURTAIN2, C_PANEL_R, C_
 
 const shot = q.get('film') ? (await import('./curtain-shots.js')).install({ S, M, life, lorrie, cave, roman, theatre,
   MODERN, CAVE, ROMAN, STAGE, C_PANEL_R, C_PANEL_L, HIDE, PEGS, WOOL, LINED, LINING, T_CURTAIN, T_CURTAIN2, R_RINGS,
-  WIN, WINZ, PANEL, PANEL_W, PANEL_Y, PANEL_Z, panelGrip, HIDE_GRIP, HIDE_S, HIDE_Z, MOUTH,
-  R_CLOTH, R_OPEN, R_SHUT, rGrip, ROD_R_Y, ROD_Z, RW,
-  TC_W, TC_H, TC_Y, TC_Z, TC_OPEN, TC_SHUT, tGrip, setPanel, setStageCurtain, RAIL_Y, STAGE_FLOOR,
+  WIN, WINZ, PANEL, PANEL_W, PANEL_Y, PANEL_Z, PANEL_GRIP, HIDE_GRIP, HIDE_S, HIDE_Z, MOUTH,
+  R_CLOTH, R_OPEN, R_SHUT, R_GRIP, R_PLEAT, ROD_R_Y, ROD_Z, RW,
+  TC_W, TC_H, TC_Y, TC_Z, TC_OPEN, TC_SHUT, T_GRIP, setPanel, setStageCurtain, RAIL_Y, STAGE_FLOOR,
+  gripWorld, gripLocal, sitOnFloor,
   TIMING, V, E, ss, clamp01, lerp, lerpV, PI, THREE }) : null;
 S.film({ check: { allow: shot?.allow || [], faces: shot?.faces || [] }, timing: TIMING, views: V_,
   reset: resetWorld, shot: shot?.shot || (() => {}), punch: shot?.punch || /^$/, sfx: shot?.sfx || [] });
