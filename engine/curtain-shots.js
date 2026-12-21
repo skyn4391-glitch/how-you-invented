@@ -56,9 +56,12 @@ function handTo(P, side, cloth, u, v, o = {}) {
   // The elbow drops down and out, a little behind her shoulder: she faces the cloth, so the body's +z points at
   // the wall and "back" is the room. Turning that elbow toward the sheet (a positive back) measured worse, 11.6 cm
   // through the cloth instead of 8.3, which is why it is negative again.
+  // The fingers lie ALONG the cloth, never at the room: `dir` pointing out of the cloth (z +1) put the wrist
+  // 10 cm behind the sheet, so the arm reached through the curtain and only the fingertips came back — the check
+  // measured a forearm 12 cm inside a panel. Down or across the cloth keeps the whole arm on the room side.
   const pole = P.elbowPole(side, o.out ?? 0.5, o.back ?? -0.25, o.down ?? -0.4);
   P.reachTo(side, sh.clone().addScaledVector(d.clone().normalize(), L), { part: 'fist', curl: o.curl ?? 0.82,
-    dir: o.dir || V(0, 0, 1), palm: o.palm || V(0, 0, -1), pole });
+    dir: o.dir || V(0, -1, 0), palm: o.palm || V(0, 0, -1), pole });
   P.touch('fist.' + side, cloth, gripLocal(cloth, tgt));
   if (dist > reach + 0.03) {
     const f = (a) => a.toArray().map((n) => n.toFixed(2)).join(',');
@@ -94,7 +97,7 @@ const SHOTS = [
     M.stand(lorrie, STANCE.lorrie[0], STANCE.lorrie[1], STANCE.lorrie[2], t, { hands: true, glance: false, k: 1, energy: 0.95 });
     M.bend(lorrie, -0.04 - 0.08 * pull);
     M.settle(lorrie, 0);            // a foot 2 cm into the floor was the checker's only FLOOR failure on a person
-    handTo(lorrie, 'R', C_PANEL_R, PANEL_GRIP.u, PANEL_GRIP.v, { dir: V(-0.25, 0, 1).normalize() });
+    handTo(lorrie, 'R', C_PANEL_R, PANEL_GRIP.u, PANEL_GRIP.v, { dir: V(-1, -0.15, 0).normalize() });
     lorrie.look(lerpV(gripWorld(C_PANEL_R, PANEL_GRIP.u, PANEL_GRIP.v), S.cam.position.clone(), ss(T.shut - 0.4, T.shut + 0.2, t) * 0.7), 0.85);
     face(lorrie, 'effort', 0.95); faceOn(lorrie, t, 'smug', T.shut + 0.05, { hold: 1.0 });
     const gap = V(lerp(-0.30, 0.04, pull), 1.5, WINZ + 0.22);
@@ -121,10 +124,9 @@ const SHOTS = [
     HIDE.scale.setScalar(HIDE_S);
     sitOnFloor(HIDE);
     HIDE.userData.cracks.visible = false; HIDE.userData.mat.color.set('#b08b5e');
-    // One hand takes the corner on her own side, the other presses the hide flat in the middle: nobody can hold
-    // the two corners of a hide this wide, and asking for both put one hand 0.5 m short of the cloth.
-    handTo(cave, 'R', HIDE, HIDE_GRIP.right.u, HIDE_GRIP.right.v, { dir: V(-0.1, 0.35, 1).normalize(), palm: V(0, 0, 1) });
-    handTo(cave, 'L', HIDE, 0.55, HIDE_GRIP.left.v, { dir: V(0.1, 0.35, 1).normalize(), palm: V(0, 0, 1) });
+    // one hand takes the corner on her own side (fingers down the hide's face), the other presses it flat
+    handTo(cave, 'R', HIDE, HIDE_GRIP.right.u, HIDE_GRIP.right.v, { dir: V(-0.15, -0.85, -0.1).normalize(), palm: V(0, 0, -1) });
+    handTo(cave, 'L', HIDE, 0.55, HIDE_GRIP.left.v, { dir: V(0.15, -0.85, -0.1).normalize(), palm: V(0, 0, -1) });
     cave.look(gripWorld(HIDE, 0.55, HIDE_GRIP.left.v).add(V(0, -0.08, 0)), 0.7);
     face(cave, 'effort', 0.85); faceOn(cave, t, 'relief', T.peg, { hold: 1.1 });
     // high and wide: the shelter mouth, the fire behind her, the hide standing over it
@@ -148,7 +150,7 @@ const SHOTS = [
     M.bend(cave, 0.30 + 0.2 * E.sio(ss(T.trim - 0.5, T.trim + 0.5, t)));
     M.settle(cave, 0);
     life.armsIdle(cave, t, { k: 3, hands: 'down' });
-    handTo(cave, 'R', HIDE, HIDE_GRIP.hem.u, HIDE_GRIP.hem.v, { dir: V(0.1, 0.6, 0.4).normalize(), palm: V(0, 0, 1) });
+    handTo(cave, 'R', HIDE, HIDE_GRIP.hem.u, HIDE_GRIP.hem.v, { dir: V(0.15, 0.9, -0.1).normalize(), palm: V(0, 0, -1) });
     cave.look(gripWorld(HIDE, HIDE_GRIP.hem.u, HIDE_GRIP.hem.v), 0.8);
     face(cave, 'worried', 0.9); faceOn(cave, t, 'disgust', T.crack + 0.2, { hold: 1.2 });
     // a hand's width from the hem, low, so the cracks and the daylight under the edge fill the frame and her
@@ -168,7 +170,7 @@ const SHOTS = [
     const slide = E.sio(ss(T.slide - 0.6, T.slide + 0.9, t));
     WOOL.position.x = lerp(R_OPEN, R_SHUT, slide); WOOL.updateMatrixWorld(true);
     life.armsIdle(roman, t, { k: 4, hands: 'down' });
-    handTo(roman, 'R', WOOL, R_GRIP.u, R_GRIP.v, { dir: V(-0.3, 0, 1).normalize() });
+    handTo(roman, 'L', WOOL, R_GRIP.u, R_GRIP.v, { dir: V(-1, -0.1, 0).normalize() });
     roman.look(gripWorld(WOOL, R_GRIP.u, R_GRIP.v), 0.75);
     face(roman, 'happy', 0.7); faceOn(roman, t, 'smug', T.rings - 0.3, { hold: 1.2 });
     // over her shoulder, then down onto the rings along the rod
@@ -186,7 +188,7 @@ const SHOTS = [
     M.settle(roman, 0);
     WOOL.position.x = R_SHUT; WOOL.updateMatrixWorld(true);
     life.armsIdle(roman, t, { k: 5, hands: 'down' });
-    handTo(roman, 'R', WOOL, R_GRIP.u, R_GRIP.v, { dir: V(-0.4, 0, 1).normalize() });
+    handTo(roman, 'L', WOOL, R_GRIP.u, R_GRIP.v, { dir: V(-1, -0.1, 0).normalize() });
     roman.look(gripWorld(WOOL, R_GRIP.u, R_GRIP.v), 0.8);
     face(roman, 'worried', 0.85); faceOn(roman, t, 'disgust', T.lift + 0.5, { hold: 1.0 });
     // tight on the backlit weave, then three-quarter on her face as she says what the sun does. She faces the
@@ -213,7 +215,7 @@ const SHOTS = [
     // One hand on the leading edge, the other arm at her side. The first pass sent the left hand up the pleats on
     // the far side of the cloth: her arm crossed her own chest and then lay inside the curtain. The pleats are shown
     // by the camera instead, which is where they belong.
-    handTo(roman, 'R', LINED, R_GRIP.u, R_GRIP.v, { dir: V(-0.45, 0.1, 1).normalize() });
+    handTo(roman, 'L', LINED, R_GRIP.u, R_GRIP.v, { dir: V(-1, 0.1, 0).normalize() });
     const pleat = gripWorld(LINED, R_PLEAT.u, R_PLEAT.v);
     roman.look(lerpV(gripWorld(LINED, R_GRIP.u, R_GRIP.v), pleat, ss(T.folds - 0.4, T.folds + 0.4, t)), 0.85);
     face(roman, 'happy', 0.8); faceOn(roman, t, 'smug', T.folds, { hold: 1.2 });
@@ -239,7 +241,7 @@ const SHOTS = [
     setStageCurtain(draw);
     T_CURTAIN.updateMatrixWorld(true);
     life.armsIdle(theatre, t, { k: 7, hands: 'down' });
-    handTo(theatre, 'R', T_CURTAIN, T_GRIP.u, T_GRIP.v, { dir: V(-0.6, 0, 0.8).normalize(), palm: V(0, 0, 1) });
+    handTo(theatre, 'R', T_CURTAIN, T_GRIP.u, T_GRIP.v, { dir: V(-1, -0.1, 0).normalize(), palm: V(0, 0, -1) });
     theatre.look(lerpV(gripWorld(T_CURTAIN, T_GRIP.u, T_GRIP.v), V(0, 3.4, -3.2), ss(T.across - 0.6, T.across, t)), 0.75);
     face(theatre, 'effort', 0.85); faceOn(theatre, t, 'smug', T.across, { hold: 1.1 });
     // from the front of the house, low: the rail and the curtain above her, the stage floor at the bottom
@@ -259,7 +261,7 @@ const SHOTS = [
     // only recorded while the hand is really on the cloth: after the release she turns to the lens, and a contact
     // left on the books measured 64 cm off its cloth twice in the last check.
     const rest = ss(T.open, T.open + 0.4, t);
-    if (rest <= 0.02) handTo(lorrie, 'R', C_PANEL_R, PANEL_GRIP.u, PANEL_GRIP.v, { dir: V(-0.25, 0, 1).normalize() });
+    if (rest <= 0.02) handTo(lorrie, 'R', C_PANEL_R, PANEL_GRIP.u, PANEL_GRIP.v, { dir: V(-1, -0.15, 0).normalize() });
     else { const keep = lorrie.snap(lorrie.armBones('R')); life.armsIdle(lorrie, t, { k: 8, hands: 'down' }); lorrie.mix(keep, rest); }
     const lens = ss(T.lens, T.lens + 0.4, t);
     lorrie.look(lerpV(gripWorld(C_PANEL_R, PANEL_GRIP.u, PANEL_GRIP.v), S.cam.position.clone(), 0.3 + 0.7 * lens), 0.85);
@@ -296,6 +298,8 @@ const allow = [
   { kind: 'BODY', a: /roman:hand/, b: /lined|lining/, t0: C(5), t1: C(6), why: 'she turns the lined cloth back and runs a hand along its top pleats' },
   { kind: 'BODY', a: /theatre:(hand|forearm)\.R/, b: /t-curtain/, t0: C(6), t1: C(7), why: 'her fist is on the great curtain\'s leading edge, drawing it' },
   { kind: 'BODY', a: /lorrie:hand\.R/, b: /c-panel-r/, t0: C(7), t1: END, why: 'her fist is on the panel as she draws it open' },
+  // she lets go and turns to the lens with her arms coming down, and the hand passes the panel she just opened
+  { kind: 'BODY', a: /lorrie:(hand|forearm)\.L/, b: /c-panel|modern/, t0: T.open, t1: END, why: 'her left arm swings past the panel and the window as she turns from it to the lens' },
   { kind: 'PROP', a: /wool/, b: /rings/, t0: C(3), t1: C(5), why: 'the wool hangs from the rings: that is the Roman curtain' },
   { kind: 'PROP', a: /lined/, b: /lining/, t0: C(5), t1: C(6), why: 'the lining lies against the face cloth: that is what a lined curtain is' },
   { kind: 'PROP', a: /c-panel/, b: /c-panel/, t0: 0, t1: END, why: 'the two panels overlap where they meet, the way a closed pair of curtains does' },
