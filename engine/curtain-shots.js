@@ -94,10 +94,13 @@ const SHOTS = [
     // gave 7 cm of camera and 14 cm of wrist in the first second, under the checker's 15 cm and 20 cm.
     const pull = E.out(clamp01(t / Math.max(0.05, T.shut)));
     setPanel(lerp(PANEL.open, PANEL.shut, pull));
-    M.stand(lorrie, STANCE.lorrie[0], STANCE.lorrie[1], STANCE.lorrie[2], t, { hands: true, glance: false, k: 1, energy: 0.95 });
-    // she leans into the yank in the first second, fast: the hook rule wants a body that really moves (20 cm),
-    // and a wrist tracking a panel edge alone only travels about 10 cm because the elbow does the extending
-    M.bend(lorrie, -0.05 - 0.22 * E.out(clamp01(t / 1.0)) - 0.06 * pull);
+    // she steps back into the yank in the first second and leans with it: the hook rule wants a body that really
+    // moves (20 cm), and a wrist tracking a panel edge alone travels only about 10 cm because the elbow does the
+    // extending. The step is 10 cm over a second, a tenth of the speed that reads as a sliding foot.
+    const into = E.out(clamp01(t / 1.0));
+    M.stand(lorrie, STANCE.lorrie[0] + 0.10 * (1 - into), STANCE.lorrie[1], STANCE.lorrie[2], t,
+      { hands: true, glance: false, k: 1, energy: 0.95 });
+    M.bend(lorrie, -0.05 - 0.22 * into - 0.06 * pull);
     M.settle(lorrie, 0);            // a foot 2 cm into the floor was the checker's only FLOOR failure on a person
     handTo(lorrie, 'R', C_PANEL_R, PANEL_GRIP.u, PANEL_GRIP.v, { dir: V(-1, -0.15, 0).normalize() });
     lorrie.look(lerpV(gripWorld(C_PANEL_R, PANEL_GRIP.u, PANEL_GRIP.v), S.cam.position.clone(), ss(T.shut - 0.4, T.shut + 0.2, t) * 0.7), 0.85);
@@ -128,7 +131,7 @@ const SHOTS = [
     HIDE.userData.cracks.visible = false; HIDE.userData.mat.color.set('#b08b5e');
     // one hand takes the corner on her own side (fingers down the hide's face), the other presses it flat
     handTo(cave, 'R', HIDE, HIDE_GRIP.right.u, HIDE_GRIP.right.v, { dir: V(-0.15, -0.85, -0.1).normalize(), palm: V(0, 0, -1) });
-    handTo(cave, 'L', HIDE, 0.55, HIDE_GRIP.left.v, { dir: V(0.15, -0.85, -0.1).normalize(), palm: V(0, 0, -1) });
+    handTo(cave, 'L', HIDE, 0.30, HIDE_GRIP.left.v, { dir: V(0.15, -0.85, -0.1).normalize(), palm: V(0, 0, -1) });
     cave.look(gripWorld(HIDE, 0.55, HIDE_GRIP.left.v).add(V(0, -0.08, 0)), 0.7);
     face(cave, 'effort', 0.85); faceOn(cave, t, 'relief', T.peg, { hold: 1.1 });
     // high and wide: the shelter mouth, the fire behind her, the hide standing over it

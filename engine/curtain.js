@@ -58,10 +58,27 @@ const clothMat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roug
 // found metres off a cloth; a fraction of the cloth's own box cannot miss.
 // The room is +z, so the room side of a cloth is max.z PLUS the inset. Subtracting it put every fist 2 cm inside
 // the sheet, which is what left the wrist on the cloth plane and the forearm 12 cm through it.
+// And it is the front of the LOCAL surface, not of the box: these cloths are pleated with folds 3.5-7 cm deep, so a
+// point picked as a fraction of the box can sit in a trough with the nearest crest well in front of it. The wrist
+// rides about 7 cm behind the fist, so a grip taken in a trough left the forearm inside a fold.
 const gripWorld = (cloth, u, v, inset = 0.02) => {
   cloth.updateMatrixWorld(true);
   const b = new THREE.Box3().setFromObject(cloth);
-  return V(b.min.x + (b.max.x - b.min.x) * u, b.min.y + (b.max.y - b.min.y) * v, b.max.z + inset);
+  const p = V(b.min.x + (b.max.x - b.min.x) * u, b.min.y + (b.max.y - b.min.y) * v, b.max.z);
+  const RAD = 0.09, m = new THREE.Vector3();
+  let front = -Infinity;
+  cloth.traverse((o) => {
+    if (!o.isMesh || !o.geometry?.attributes.position) return;
+    const pos = o.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      m.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      if (Math.abs(m.x - p.x) > RAD || Math.abs(m.y - p.y) > RAD) continue;
+      if (m.z > front) front = m.z;
+    }
+  });
+  if (front > -Infinity) p.z = front;
+  p.z += inset;
+  return p;
 };
 // the same point in the cloth's own space: P.touch() records it, and the checker compares it against the fist
 const gripLocal = (cloth, p) => cloth.worldToLocal(p.clone());
@@ -191,7 +208,7 @@ const HIDE_S = 0.68, HIDE_Z = MOUTH.z + 0.1;
 // Grips on the hide, as fractions of the hide itself (see gripWorld): the two upper corners, and the hem she lifts.
 // At 0.68 the hide is 1.16 m wide and 1.40 m tall, so u 0.04 / 0.96 are its corners at about 1.31 m, chest height
 // for a figure at (0, -1.15), and v 0.62 is the lower edge once it has dried and pulled up.
-const HIDE_GRIP = { left: { u: 0.04, v: 0.93 }, right: { u: 0.96, v: 0.93 }, hem: { u: 0.60, v: 0.76 } };
+const HIDE_GRIP = { left: { u: 0.04, v: 0.93 }, right: { u: 0.96, v: 0.93 }, hem: { u: 0.84, v: 0.76 } };
 const PEGS = new THREE.Group(); CAVE.add(PEGS);
 {
   const pegM = std({ color: '#5a4326', roughness: 0.9 });
@@ -230,7 +247,7 @@ const R_RINGS = rings(9, 2.2, ROD_R_Y, ROD_Z); ROMAN.add(R_RINGS);
 // leading edge the whole way. The grip is chest height (world 1.45 m), not the hem, because that is where a hand takes
 // a curtain. Coverage: shut (-0.30..1.00) covers the window (-0.35..0.35); open (0.10..1.40) leaves it bare.
 const R_CLOTH = { w: 1.3, h: 2.3, y: ROD_R_Y - 1.15 - 0.02, z: ROD_Z };
-const R_OPEN = 0.62, R_SHUT = 0.35;   // 0.27 m of travel: the hand holds the leading edge the whole way, in reach
+const R_OPEN = 0.52, R_SHUT = 0.35;   // 0.17 m of travel: the hand holds the leading edge the whole way, in reach
 const WOOL = pleatedCloth(R_CLOTH.w, R_CLOTH.h, 5, wovenMat('fabric_pattern_07', '#b8a98c'), { depth: 0.032, gather: 0.35, pinch: 0.03 });
 WOOL.position.set(R_OPEN, R_CLOTH.y, R_CLOTH.z); ROMAN.add(WOOL);
 const LINED = pleatedCloth(R_CLOTH.w, R_CLOTH.h, 13, clothMat('#7d3348'), { depth: 0.06, gather: 0.75, pinch: 0.11 });
@@ -299,7 +316,8 @@ setStageCurtain(0);
 const STANCE = {
   lorrie: [-0.07, -1.82, PI - 0.12],    // right shoulder (0.17, 1.32, -1.82): the panel grip 0.31 m, open or shut
   cave: [0.18, -1.14, PI],              // shoulders (-0.06, 0.42, 1.33, -1.14): hide corner 0.40 m, its middle 0.28
-  roman: [-0.24, -1.53, PI],            // right shoulder (0.00, 1.32, -1.53): wool grip 0.27 m open, 0.34 m shut
+  roman: [-0.34, -1.53, PI],            // right shoulder (-0.10, 1.32, -1.53): the wool's edge travels 0.03 to -0.20,
+                                        // 0.13 m either side of that shoulder, so the reach never crosses her chest
   theatre: [-0.10, 0.15, PI],           // on the deck (y 0.9): shoulder (0.14, 2.24, 0.15): curtain grip 0.35 m
 };
 const { lorrie, cave, roman, theatre } = await S.castFrom(LOOK);
