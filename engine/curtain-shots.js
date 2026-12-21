@@ -98,7 +98,7 @@ const SHOTS = [
     // moves (20 cm), and a wrist tracking a panel edge alone travels only about 10 cm because the elbow does the
     // extending. The step is 10 cm over a second, a tenth of the speed that reads as a sliding foot.
     const into = E.out(clamp01(t / 1.0));
-    M.stand(lorrie, STANCE.lorrie[0] + 0.10 * (1 - into), STANCE.lorrie[1], STANCE.lorrie[2], t,
+    M.stand(lorrie, STANCE.lorrie[0] + 0.17 * (1 - into), STANCE.lorrie[1], STANCE.lorrie[2], t,
       { hands: true, glance: false, k: 1, energy: 0.95 });
     M.bend(lorrie, -0.05 - 0.22 * into - 0.06 * pull);
     M.settle(lorrie, 0);            // a foot 2 cm into the floor was the checker's only FLOOR failure on a person
@@ -142,7 +142,7 @@ const SHOTS = [
   // It bent forward 0.35 to look under: shoulder about (0.17, 1.28, -1.18), hem grip at (0.18, 0.94, -1.33), 0.37 m.
   [C(2), (t) => {
     HIDE_ALL(); CAVE.visible = true; cave.root.visible = true;
-    M.stand(cave, STANCE.cave[0] + 0.06, STANCE.cave[1], STANCE.cave[2], t, { hands: false, glance: false, k: 3 });
+    M.stand(cave, STANCE.cave[0] + 0.06, STANCE.cave[1] - 0.06, STANCE.cave[2], t, { hands: false, glance: false, k: 3 });
     HIDE.scale.setScalar(HIDE_S * 0.96);
     HIDE.position.set(0, 0.16, HIDE_Z);                 // it has pulled up short of the ground
     HIDE.rotation.z = 0.02;
@@ -152,7 +152,7 @@ const SHOTS = [
     HIDE.userData.cracks.visible = true;
     HIDE.userData.cracks.children.forEach((c, i) => { c.scale.y = 0.25 + 0.75 * split; c.scale.x = 1 + 0.45 * split * (i % 3); });
     HIDE.updateMatrixWorld(true);
-    M.bend(cave, 0.30 + 0.2 * E.sio(ss(T.trim - 0.5, T.trim + 0.5, t)));
+    M.bend(cave, 0.16 + 0.1 * E.sio(ss(T.trim - 0.5, T.trim + 0.5, t)));
     M.settle(cave, 0);
     life.armsIdle(cave, t, { k: 3, hands: 'down' });
     handTo(cave, 'R', HIDE, HIDE_GRIP.hem.u, HIDE_GRIP.hem.v, { dir: V(0.15, 0.9, -0.1).normalize(), palm: V(0, 0, -1) });
@@ -175,7 +175,7 @@ const SHOTS = [
     const slide = E.sio(ss(T.slide - 0.6, T.slide + 0.9, t));
     WOOL.position.x = lerp(R_OPEN, R_SHUT, slide); WOOL.updateMatrixWorld(true);
     life.armsIdle(roman, t, { k: 4, hands: 'down' });
-    handTo(roman, 'L', WOOL, R_GRIP.u, R_GRIP.v, { dir: V(-1, -0.1, 0).normalize() });
+    handTo(roman, 'R', WOOL, R_GRIP.u, R_GRIP.v, { dir: V(-1, -0.1, 0).normalize() });
     roman.look(gripWorld(WOOL, R_GRIP.u, R_GRIP.v), 0.75);
     face(roman, 'happy', 0.7); faceOn(roman, t, 'smug', T.rings - 0.3, { hold: 1.2 });
     // over her shoulder, then down onto the rings along the rod
@@ -193,7 +193,7 @@ const SHOTS = [
     M.settle(roman, 0);
     WOOL.position.x = R_SHUT; WOOL.updateMatrixWorld(true);
     life.armsIdle(roman, t, { k: 5, hands: 'down' });
-    handTo(roman, 'L', WOOL, R_GRIP.u, R_GRIP.v, { dir: V(-1, -0.1, 0).normalize() });
+    handTo(roman, 'R', WOOL, R_GRIP.u, R_GRIP.v, { dir: V(-1, -0.1, 0).normalize() });
     roman.look(gripWorld(WOOL, R_GRIP.u, R_GRIP.v), 0.8);
     face(roman, 'worried', 0.85); faceOn(roman, t, 'disgust', T.lift + 0.5, { hold: 1.0 });
     // tight on the backlit weave, then three-quarter on her face as she says what the sun does. She faces the
@@ -220,7 +220,7 @@ const SHOTS = [
     // One hand on the leading edge, the other arm at her side. The first pass sent the left hand up the pleats on
     // the far side of the cloth: her arm crossed her own chest and then lay inside the curtain. The pleats are shown
     // by the camera instead, which is where they belong.
-    handTo(roman, 'L', LINED, R_GRIP.u, R_GRIP.v, { dir: V(-1, 0.1, 0).normalize() });
+    handTo(roman, 'R', LINED, R_GRIP.u, R_GRIP.v, { dir: V(-1, 0.1, 0).normalize() });
     const pleat = gripWorld(LINED, R_PLEAT.u, R_PLEAT.v);
     roman.look(lerpV(gripWorld(LINED, R_GRIP.u, R_GRIP.v), pleat, ss(T.folds - 0.4, T.folds + 0.4, t)), 0.85);
     face(roman, 'happy', 0.8); faceOn(roman, t, 'smug', T.folds, { hold: 1.2 });
