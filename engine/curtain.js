@@ -53,13 +53,15 @@ function pleatedCloth(w, h, folds, mat, o = {}) {
 const clothMat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.94, metalness: 0, side: THREE.DoubleSide, ...o });
 
 // A grip point ON a hanging cloth, measured from the cloth itself instead of typed into its local space.
-// u runs across it (0 = its -x edge, 1 = its +x edge), v up it (0 = hem, 1 = top edge), and the point sits on the
-// face turned toward the room. Typed local constants were the fault behind the grips the checker found metres off
-// a cloth (a hand 2.74 m from the hide it was supposedly holding): a fraction of the cloth's own box cannot miss.
-const gripWorld = (cloth, u, v, inset = 0.008) => {
+// u runs across it (0 = its -x edge, 1 = its +x edge), v up it (0 = hem, 1 = top edge), and the point sits in
+// front of the face turned toward the room. Typed local constants were the fault behind the grips the checker
+// found metres off a cloth; a fraction of the cloth's own box cannot miss.
+// The room is +z, so the room side of a cloth is max.z PLUS the inset. Subtracting it put every fist 2 cm inside
+// the sheet, which is what left the wrist on the cloth plane and the forearm 12 cm through it.
+const gripWorld = (cloth, u, v, inset = 0.02) => {
   cloth.updateMatrixWorld(true);
   const b = new THREE.Box3().setFromObject(cloth);
-  return V(b.min.x + (b.max.x - b.min.x) * u, b.min.y + (b.max.y - b.min.y) * v, b.max.z - inset);
+  return V(b.min.x + (b.max.x - b.min.x) * u, b.min.y + (b.max.y - b.min.y) * v, b.max.z + inset);
 };
 // the same point in the cloth's own space: P.touch() records it, and the checker compares it against the fist
 const gripLocal = (cloth, p) => cloth.worldToLocal(p.clone());

@@ -95,7 +95,9 @@ const SHOTS = [
     const pull = E.out(clamp01(t / Math.max(0.05, T.shut)));
     setPanel(lerp(PANEL.open, PANEL.shut, pull));
     M.stand(lorrie, STANCE.lorrie[0], STANCE.lorrie[1], STANCE.lorrie[2], t, { hands: true, glance: false, k: 1, energy: 0.95 });
-    M.bend(lorrie, -0.04 - 0.08 * pull);
+    // she leans into the yank in the first second, fast: the hook rule wants a body that really moves (20 cm),
+    // and a wrist tracking a panel edge alone only travels about 10 cm because the elbow does the extending
+    M.bend(lorrie, -0.05 - 0.22 * E.out(clamp01(t / 1.0)) - 0.06 * pull);
     M.settle(lorrie, 0);            // a foot 2 cm into the floor was the checker's only FLOOR failure on a person
     handTo(lorrie, 'R', C_PANEL_R, PANEL_GRIP.u, PANEL_GRIP.v, { dir: V(-1, -0.15, 0).normalize() });
     lorrie.look(lerpV(gripWorld(C_PANEL_R, PANEL_GRIP.u, PANEL_GRIP.v), S.cam.position.clone(), ss(T.shut - 0.4, T.shut + 0.2, t) * 0.7), 0.85);
