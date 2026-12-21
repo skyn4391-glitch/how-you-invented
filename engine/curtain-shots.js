@@ -50,13 +50,13 @@ console.log('LOG timing', JSON.stringify(Object.fromEntries(Object.entries(T).ma
 // the checker caught forearms 12 cm into the hide and 5.5 cm into the wool.
 function handTo(P, side, cloth, u, v, o = {}) {
   P.root.updateMatrixWorld(true); cloth.updateMatrixWorld(true);
-  const tgt = gripWorld(cloth, u, v, o.inset ?? 0.008);
+  const tgt = gripWorld(cloth, u, v, o.inset ?? 0.02);
   const sh = P.wp('upperarm01.' + side), d = tgt.clone().sub(sh), dist = d.length();
   const reach = P.armLen(side) * (o.reach ?? 1.0), L = Math.min(dist, reach);
-  // The elbow is held toward the ROOM, which is `o.back` in body space: the figure faces its cloth, so +z of the
-  // body points at the wall and the room is behind it. The old pole pushed the elbow at -0.35 along that axis, i.e.
-  // straight into the sheet: the check measured the forearm 12 cm through the hide, the wool and the lining.
-  const pole = P.elbowPole(side, o.out ?? 0.55, o.back ?? 0.55, o.down ?? -0.2);
+  // The elbow drops down and out, a little behind her shoulder: she faces the cloth, so the body's +z points at
+  // the wall and "back" is the room. Turning that elbow toward the sheet (a positive back) measured worse, 11.6 cm
+  // through the cloth instead of 8.3, which is why it is negative again.
+  const pole = P.elbowPole(side, o.out ?? 0.5, o.back ?? -0.25, o.down ?? -0.4);
   P.reachTo(side, sh.clone().addScaledVector(d.clone().normalize(), L), { part: 'fist', curl: o.curl ?? 0.82,
     dir: o.dir || V(0, 0, 1), palm: o.palm || V(0, 0, -1), pole });
   P.touch('fist.' + side, cloth, gripLocal(cloth, tgt));
@@ -64,6 +64,18 @@ function handTo(P, side, cloth, u, v, o = {}) {
     const f = (a) => a.toArray().map((n) => n.toFixed(2)).join(',');
     console.log('LOG hand short of', cloth.userData.label || 'the cloth', (dist - reach).toFixed(2), 'm  shoulder', f(sh),
       ' grip', f(tgt));
+  }
+  // where the arm actually ended up, twice a second: the only way to tell a reach fault from a pole fault in a
+  // render we cannot watch. elbow / wrist / fist against the grip, and how far the fist is from it.
+  handTo.seen = handTo.seen || {};
+  const tick = Math.floor(T_NOW * 2);
+  if (handTo.seen[side] !== tick) {
+    handTo.seen[side] = tick;
+    const f = (a) => a.toArray().map((n) => n.toFixed(2)).join(',');
+    const fist = P.point('fist.' + side);
+    console.log('LOG arm', cloth.userData.label || 'cloth', 't=' + T_NOW.toFixed(1), 'elbow', f(P.wp('lowerarm01.' + side)),
+      'wrist', f(P.wp('wrist.' + side)), 'fist', f(fist), 'grip', f(tgt), 'err', fist.distanceTo(tgt).toFixed(2),
+      'face', f(V(gripWorld(cloth, u, v, 0).x, gripWorld(cloth, u, v, 0).y, gripWorld(cloth, u, v, 0).z)));
   }
   return dist;
 }
@@ -292,6 +304,7 @@ const punch = /^(sun|hide|stiff|cracks|cloth|rod|rings|wool|rots|thin|line|pleat
 const faces = [[L(0), C(1)], [C(1), C(2)], [C(2), C(3)], [C(3), C(4)], [C(4), C(5)], [C(5), C(6)], [C(6), C(7)], [C(7), END]];
 
 window.__SHOTS = SHOTS.map((s) => +s[0].toFixed(2));
-function shot(t) { let k = 0; for (let i = 0; i < SHOTS.length; i++) if (t >= SHOTS[i][0]) k = i; SHOTS[k][1](t); }
+let T_NOW = 0;
+function shot(t) { T_NOW = t; let k = 0; for (let i = 0; i < SHOTS.length; i++) if (t >= SHOTS[i][0]) k = i; SHOTS[k][1](t); }
 return { shot, punch, sfx, allow, faces };
 }
