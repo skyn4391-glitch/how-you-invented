@@ -205,6 +205,6 @@ S.label({ room }, { set: true });
 for (const o of PLINTH) o.userData.fixed = true;
 S.label({ lorrie, rider, court, boot: BOOT, 'court-shoe': COURT, stiletto: STILETTO, board: BOARD, stirrup: STIRRUP });
 const shot = q.get('film') ? (await import('./high-heels-shots.js')).install({ S, M, life, lorrie, rider, court,
-  BOOT, COURT, STILETTO, BOARD, STIRRUP, HOME, PLACE, TIMING, V, E, ss, clamp01, lerp, lerpV, PI, THREE }) : null;
+  BOOT, COURT, STILETTO, BOARD, STIRRUP, HOME, PLACE, TIMING, V, E, ss, clamp01, lerp, lerpV, PI, THREE, attach }) : null;
 S.film({ check: { allow: shot?.allow || [], faces: shot?.faces || [] }, timing: TIMING, views: VIEWS,
   reset: resetWorld, shot: shot?.shot || (() => {}), punch: shot?.punch || /^$/, sfx: shot?.sfx || [] });

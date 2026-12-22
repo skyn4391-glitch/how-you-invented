@@ -6,7 +6,7 @@ import { face, faceOn } from './face.js';
 
 export function install(K) {
 const { S, M, life, lorrie, rider, court, BOOT, COURT, STILETTO, BOARD, STIRRUP, HOME, PLACE,
-  TIMING, V, E, ss, clamp01, lerp, lerpV, PI, THREE } = K;
+  TIMING, V, E, ss, clamp01, lerp, lerpV, PI, THREE, attach } = K;
 const { L, LE, Wd, WdE, C, END } = S.clock(TIMING);
 const cam = (t, t0, t1, p0, p1, l0, l1, fov = 40, o = {}) => { const u = E.sio(clamp01((t - t0) / Math.max(0.01, t1 - t0)));
   S.camAt(t, lerpV(p0, p1, u), lerpV(l0, l1, u), fov, o); };
@@ -101,6 +101,9 @@ const SHOTS = [
       const inStirrup = STIRRUP.localToWorld(V(0, -0.055, 0));
       BOOT.rotation.set(PI * 0.55, 0.2, 0);
       BOOT.position.copy(inStirrup); BOOT.updateMatrixWorld(true);
+      // the boot is on her foot, not beside it: parented like a worn thing, so her shin and thigh inside it are
+      // not read as a collision (they measured 6.3 cm and 5.1 cm through it while it floated free)
+      attach(rider, 'foot.R', BOOT, BOOT.position.clone(), BOOT.quaternion.clone(), BOOT.scale.clone());
       rider.reachTo('R', STIRRUP.localToWorld(V(0.02, 0.2, 0.0)), { part: 'fist', curl: 0.8, dir: V(0, 1, 0), palm: V(1, 0, 0) });
       rider.touch('fist.R', STIRRUP, V(0.02, 0.2, 0.0));
       // her left hand stays on her own hip, not across her chest
@@ -125,7 +128,12 @@ const SHOTS = [
     // the court figure faces us; her shoe is worn, so it sits under her own right foot (a fixed offset
     // from her body, not read back off her pose: reading it back gave a matrix a frame out of date)
     M.stand(court, 0.0, 0.28, 0.25, t, { hands: true, glance: false, k: 5 });
+    // her shoe is WORN: parented to her own foot bone, as a worn thing is, so the foot inside its shoe is not a
+    // collision the checker has to explain (it measured the foot 7.4 cm "inside" the shoe when the shoe was a
+    // world object parked under her). The offset is her foot's own.
     COURT.position.copy(court.root.position).add(V(0.12, 0.001, 0.1)); COURT.rotation.set(0, 0.55, 0);
+    court.root.updateMatrixWorld(true);
+    attach(court, 'foot.R', COURT, COURT.position.clone(), COURT.quaternion.clone(), COURT.scale.clone());
     M.stand(lorrie, 1.0, 0.05, -0.35, t, { hands: false, glance: false, k: 3 });
     life.gesture(lorrie, t, 'point', Wd(2, 6), { at: COURT.localToWorld(V(0, 0.06, 0)), hold: 1.1 });
     lorrie.look(COURT.localToWorld(V(0, 0.12, 0)), 0.6);
@@ -165,8 +173,12 @@ const SHOTS = [
     // she stands to the RIGHT of the board and turns it with her near hand; the far edge is out of reach
     // for the other, so that arm presents the board instead (two hands, one of them 76 cm short, reads
     // as a mistake, and the checker measures it)
-    M.stand(lorrie, 0.78, 0.55, -0.55, t, { hands: false, glance: false, k: 6 });
-    const edge = (BOARD.updateMatrixWorld(true), BOARD.localToWorld(V(0.26, 1.2, 0.04)));
+    // she stands where her right hand can actually take the board's near edge: the first pass had her 0.76 m
+    // away, and the checker measured the fist 21.7 cm short of a board it never touched. 0.45 m is inside the
+    // 0.47 m this cast reaches.
+    M.stand(lorrie, 0.50, 0.78, -0.55, t, { hands: false, glance: false, k: 6 });
+    BOARD.updateMatrixWorld(true);
+    const edge = BOARD.localToWorld(V(0.26, 1.2, 0.04));
     lorrie.reachTo('R', edge, { part: 'fist', curl: 0.85, dir: V(-1, 0, 0.2).normalize(), palm: V(0, 0, 1) });
     lorrie.touch('fist.R', BOARD, V(0.26, 1.2, 0.04));
     life.gesture(lorrie, t, 'palms', T.spin - 0.2, { hold: 2.2 });
