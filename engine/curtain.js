@@ -208,7 +208,7 @@ const HIDE_S = 0.68, HIDE_Z = MOUTH.z + 0.1;
 // Grips on the hide, as fractions of the hide itself (see gripWorld): the two upper corners, and the hem she lifts.
 // At 0.68 the hide is 1.16 m wide and 1.40 m tall, so u 0.04 / 0.96 are its corners at about 1.31 m, chest height
 // for a figure at (0, -1.15), and v 0.62 is the lower edge once it has dried and pulled up.
-const HIDE_GRIP = { left: { u: 0.04, v: 0.93 }, right: { u: 0.96, v: 0.93 }, hem: { u: 0.84, v: 0.76 } };
+const HIDE_GRIP = { left: { u: 0.04, v: 0.93 }, right: { u: 0.96, v: 0.93 }, hem: { u: 0.84, v: 0.62 } };
 const PEGS = new THREE.Group(); CAVE.add(PEGS);
 {
   const pegM = std({ color: '#5a4326', roughness: 0.9 });
@@ -255,7 +255,7 @@ LINED.position.set(R_SHUT, R_CLOTH.y, R_CLOTH.z); ROMAN.add(LINED); LINED.visibl
 const LINING = pleatedCloth(R_CLOTH.w - 0.04, R_CLOTH.h - 0.04, 13, clothMat('#d8c9a8'), { depth: 0.055, gather: 0.72, pinch: 0.11 });
 LINING.position.set(R_SHUT, R_CLOTH.y, R_CLOTH.z - 0.03); ROMAN.add(LINING); LINING.visible = false;
 // its grip: the leading edge at chest height, as a fraction of the cloth, and the top pleats she runs a hand over
-const R_GRIP = { u: 0.04, v: 0.52 }, R_PLEAT = { u: 0.30, v: 0.65 };
+const R_GRIP = { u: 0.04, v: 0.40 }, R_PLEAT = { u: 0.30, v: 0.65 };
 
 // ------------------------------------------------------------ SET 7: the stage
 const STAGE = new THREE.Group(); scene.add(STAGE);

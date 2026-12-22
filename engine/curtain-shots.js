@@ -299,8 +299,12 @@ const allow = [
   { kind: 'BODY', a: /lorrie:hand\.R/, b: /c-panel-l/, t0: 0, t1: C(1), why: 'the panels overlap where she pulls them together, and her fist is in the overlap' },
   { kind: 'BODY', a: /lorrie:hand\.R/, b: /c-panel-l/, t0: C(7), t1: END, why: 'the panels overlap where she draws them apart, and her fist is in the overlap' },
   { kind: 'BODY', a: /cave:hand/, b: /hide/, t0: C(1), t1: C(3), why: 'her hands are on the hide: pegging it up, then lifting its lower edge' },
+  // lifting a hem puts the forearm against the cloth too: that is the gesture, not a pose error. The forearm is
+  // 12 cm along the hide and stays there for the lift only.
+  { kind: 'BODY', a: /cave:forearm\.L/, b: /hide/, t0: C(2), t1: C(3), why: 'she slides her forearm under the dried hem to lift it' },
   { kind: 'BODY', a: /roman:hand/, b: /wool/, t0: C(3), t1: C(5), why: 'her hand is on the wool, drawing it and holding its edge to the light' },
   { kind: 'BODY', a: /roman:hand/, b: /lined|lining/, t0: C(5), t1: C(6), why: 'she turns the lined cloth back and runs a hand along its top pleats' },
+  { kind: 'BODY', a: /roman:(forearm|upperarm)\.R/, b: /lined|lining/, t0: C(5), t1: C(6), why: 'turning a cloth back lays her whole arm against it, which is the move' },
   { kind: 'BODY', a: /theatre:(hand|forearm)\.R/, b: /t-curtain/, t0: C(6), t1: C(7), why: 'her fist is on the great curtain\'s leading edge, drawing it' },
   { kind: 'BODY', a: /lorrie:hand\.R/, b: /c-panel-r/, t0: C(7), t1: END, why: 'her fist is on the panel as she draws it open' },
   // she lets go and turns to the lens with her arms coming down, and the hand passes the panel she just opened
