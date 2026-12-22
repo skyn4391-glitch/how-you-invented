@@ -173,14 +173,16 @@ const SHOTS = [
     // she stands to the RIGHT of the board and turns it with her near hand; the far edge is out of reach
     // for the other, so that arm presents the board instead (two hands, one of them 76 cm short, reads
     // as a mistake, and the checker measures it)
-    // she stands where her right hand can actually take the board's near edge: the first pass had her 0.76 m
-    // away, and the checker measured the fist 21.7 cm short of a board it never touched. 0.45 m is inside the
-    // 0.47 m this cast reaches.
-    M.stand(lorrie, 0.50, 0.78, -0.55, t, { hands: false, glance: false, k: 6 });
+    // She stands OUTSIDE the board's swept circle (it turns through 170 degrees, so anything within 0.45 m of
+    // its centre is inside the board at some point: an earlier stance at 0.5 m put her torso, thigh and neck
+    // through it) and takes whatever bit of the board is nearest her shoulder, rather than a fixed corner that
+    // swings away. 0.73 m from the centre leaves her hand 0.28 m from the edge: inside her 0.47 m reach.
+    M.stand(lorrie, 0.80, 0.95, -0.55, t, { hands: false, glance: false, k: 6 });
     BOARD.updateMatrixWorld(true);
-    const edge = BOARD.localToWorld(V(0.26, 1.2, 0.04));
-    lorrie.reachTo('R', edge, { part: 'fist', curl: 0.85, dir: V(-1, 0, 0.2).normalize(), palm: V(0, 0, 1) });
-    lorrie.touch('fist.R', BOARD, V(0.26, 1.2, 0.04));
+    const bb = new THREE.Box3().setFromObject(BOARD), shR = lorrie.wp('upperarm01.R');
+    const gripW = V(Math.max(bb.min.x, Math.min(bb.max.x, shR.x)), 1.15, Math.max(bb.min.z, Math.min(bb.max.z, shR.z)));
+    lorrie.reachTo('R', gripW, { part: 'fist', curl: 0.85, dir: V(-1, 0, 0.2).normalize(), palm: V(0, 0, 1) });
+    lorrie.touch('fist.R', BOARD, BOARD.worldToLocal(gripW.clone()));
     life.gesture(lorrie, t, 'palms', T.spin - 0.2, { hold: 2.2 });
     lorrie.look(BOARD.localToWorld(V(0, 0.75, 0)), 0.7);
     face(lorrie, 'happy', 0.6); faceOn(lorrie, t, 'smug', Wd(4, 18), { hold: 1.0 });
