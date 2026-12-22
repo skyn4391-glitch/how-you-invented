@@ -121,42 +121,71 @@ def enable_mpfb():
     raise SystemExit("MPFB is not enabled: install it with 'blender --command extension install-file'")
 
 
-# The three women. Each is the same pipeline with a different phenotype, skin, hair and garment, so they read
-# as three people rather than one body recoloured three times.
+# The five women. Each is the same pipeline with a different phenotype, skin, hair and garment, so they read as
+# five people rather than one body recoloured. All five are styled as glamorous adult women: a narrow waist against
+# wide hips and a fuller bust (cupsize up, weight down, proportions toward the hip), long legs, large eyes, high
+# cheekbones, a small straight nose and a soft chin. The heritage each one carries is set by her face targets, her
+# colouring (skin, hair, brow) and, in the film, her makeup: Thai, Chinese, Japanese, Korean, Vietnamese.
 CAST = [
     {
-        "name": "lorrie",           # the channel's guide: late 20s, neat black bob, slim
-        "macro": {"gender": 1.0, "age": 0.30, "muscle": 0.30, "weight": 0.30, "proportions": 0.55,
-                  "height": 0.52, "cupsize": 0.45, "firmness": 0.55},
+        "name": "lorrie",           # Korean, the channel's guide: late 20s, neat black bob
+        "heritage": "Korean",
+        "macro": {"gender": 1.0, "age": 0.30, "muscle": 0.28, "weight": 0.26, "proportions": 0.40,
+                  "height": 0.54, "cupsize": 0.58, "firmness": 0.62},
         "skin": "young_asian_female",
         "hair": "bob01",
         "clothes": "female_casualsuit01",
         "shoes": "shoes01",
-        # a light hand on the face: a smaller nose, higher cheekbones, larger eyes, a narrower chin
         "face": [("nose/nose-scale-vert-decr", 0.35), ("cheek/cheek-volume-incr", 0.30),
-                 ("eye/eye-size-incr", 0.35), ("chin/chin-width-decr", 0.30)],
+                 ("eye/eye-size-incr", 0.40), ("chin/chin-width-decr", 0.30)],
     },
     {
-        "name": "rider",            # the taller reenactment figure: ponytail, fuller figure
-        "macro": {"gender": 1.0, "age": 0.36, "muscle": 0.38, "weight": 0.42, "proportions": 0.48,
-                  "height": 0.58, "cupsize": 0.55, "firmness": 0.50},
+        "name": "rider",            # Chinese, the taller reenactment figure: ponytail, long-legged
+        "heritage": "Chinese",
+        "macro": {"gender": 1.0, "age": 0.36, "muscle": 0.32, "weight": 0.32, "proportions": 0.36,
+                  "height": 0.62, "cupsize": 0.62, "firmness": 0.58},
         "skin": "young_asian_female",
         "hair": "ponytail01",
         "clothes": "female_elegantsuit01",
         "shoes": "shoes03",
         "face": [("nose/nose-scale-vert-decr", 0.20), ("cheek/cheek-volume-incr", 0.40),
-                 ("eye/eye-size-incr", 0.25), ("chin/chin-width-decr", 0.15)],
+                 ("eye/eye-size-incr", 0.30), ("chin/chin-width-decr", 0.15)],
     },
     {
-        "name": "court",            # the courtly figure: long hair, a softer, rounder face
-        "macro": {"gender": 1.0, "age": 0.40, "muscle": 0.32, "weight": 0.38, "proportions": 0.45,
-                  "height": 0.50, "cupsize": 0.58, "firmness": 0.45},
+        "name": "court",            # Japanese, the courtly figure: long hair, a soft round face
+        "heritage": "Japanese",
+        "macro": {"gender": 1.0, "age": 0.40, "muscle": 0.26, "weight": 0.30, "proportions": 0.34,
+                  "height": 0.50, "cupsize": 0.64, "firmness": 0.55},
         "skin": "young_asian_female",
         "hair": "long01",
         "clothes": "female_elegantsuit01",
         "shoes": "shoes03",
         "face": [("nose/nose-scale-horiz-decr", 0.25), ("cheek/cheek-volume-incr", 0.35),
-                 ("eye/eye-size-incr", 0.30), ("chin/chin-width-decr", 0.25)],
+                 ("eye/eye-size-incr", 0.35), ("chin/chin-width-decr", 0.25)],
+    },
+    {
+        "name": "sana",             # Thai: warm skin, high cheekbones, a fuller mouth, long hair
+        "heritage": "Thai",
+        "macro": {"gender": 1.0, "age": 0.30, "muscle": 0.30, "weight": 0.32, "proportions": 0.32,
+                  "height": 0.48, "cupsize": 0.66, "firmness": 0.60},
+        "skin": "young_asian_female",
+        "hair": "long01",
+        "clothes": "female_casualsuit01",
+        "shoes": "shoes03",
+        "face": [("cheek/cheek-volume-incr", 0.45), ("nose/nose-scale-horiz-decr", 0.20),
+                 ("eye/eye-size-incr", 0.32), ("chin/chin-width-decr", 0.20)],
+    },
+    {
+        "name": "linh",             # Vietnamese: petite and fine-boned, straight brows, long straight hair
+        "heritage": "Vietnamese",
+        "macro": {"gender": 1.0, "age": 0.34, "muscle": 0.24, "weight": 0.24, "proportions": 0.38,
+                  "height": 0.44, "cupsize": 0.56, "firmness": 0.66},
+        "skin": "young_asian_female",
+        "hair": "ponytail01",
+        "clothes": "female_elegantsuit01",
+        "shoes": "shoes01",
+        "face": [("nose/nose-scale-vert-decr", 0.30), ("nose/nose-scale-horiz-decr", 0.22),
+                 ("eye/eye-size-incr", 0.38), ("chin/chin-width-decr", 0.32)],
     },
 ]
 
