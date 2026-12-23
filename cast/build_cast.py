@@ -251,7 +251,7 @@ def main():
     # Print the body-shape targets this pack really carries. Their names were guessed once and four of six were
     # wrong, so the build silently skipped them and the figures came out slim; a list in the log ends the guessing.
     if targets_root:
-        want = ("hip", "waist", "breast", "butt", "thigh", "stomach", "torso", "cup", "pelvis")
+        want = ("hip", "waist", "breast", "butt", "thigh", "stomach", "torso", "cup", "pelvis", "leg")
         seen = set()
         for dirpath, _dirs, files in os.walk(targets_root):
             group = os.path.basename(dirpath).lower()
@@ -264,6 +264,14 @@ def main():
         for n in sorted(seen):
             print("TARGET", n)
         print("targets listed:", len(seen))
+        # the log gets truncated before the list on a long build, so write it where it can be read afterwards
+        try:
+            here = os.path.dirname(os.path.abspath(__file__))
+            with open(os.path.join(here, "targets.txt"), "w", encoding="utf-8") as fh:
+                fh.write("\n".join(sorted(seen)) + "\n")
+            print("wrote", os.path.join(here, "targets.txt"))
+        except OSError as e:                        # noqa: BLE001 - a report must not sink a build
+            print("could not write targets.txt:", e)
     os.makedirs(out_dir, exist_ok=True)
     made = []
 
