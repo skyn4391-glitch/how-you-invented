@@ -17,7 +17,8 @@ permissions:
 
 jobs:
   script:
-    runs-on: ubuntu-latest
+    # a self-hosted runner costs no Actions minutes at all; leave the variable unset for GitHub's own runners
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -59,7 +60,8 @@ jobs:
           exit $fail
 
   scene:
-    runs-on: ubuntu-latest
+    # a self-hosted runner costs no Actions minutes at all; leave the variable unset for GitHub's own runners
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:

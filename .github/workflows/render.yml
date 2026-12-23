@@ -45,7 +45,8 @@ concurrency:
 
 jobs:
   plan:
-    runs-on: ubuntu-latest
+    # a self-hosted runner costs no Actions minutes at all; leave the variable unset for GitHub's own runners
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     outputs:
       ranges: ${{ steps.plan.outputs.ranges }}
       duration: ${{ steps.plan.outputs.duration }}
@@ -103,7 +104,8 @@ jobs:
 
   film:
     needs: plan
-    runs-on: ubuntu-latest
+    # a self-hosted runner costs no Actions minutes at all; leave the variable unset for GitHub's own runners
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 350
     strategy:
       fail-fast: false
@@ -142,7 +144,8 @@ jobs:
 
   join:
     needs: [plan, film]
-    runs-on: ubuntu-latest
+    # a self-hosted runner costs no Actions minutes at all; leave the variable unset for GitHub's own runners
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
 

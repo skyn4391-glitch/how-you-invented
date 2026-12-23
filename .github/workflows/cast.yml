@@ -31,7 +31,8 @@ env:
 
 jobs:
   cast:
-    runs-on: ubuntu-latest
+    # a self-hosted runner costs no Actions minutes at all; leave the variable unset for GitHub's own runners
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -49,12 +50,15 @@ jobs:
       - name: Blender
         run: |
           set -euo pipefail
-          if [ ! -x "$HOME/blender/$BLENDER/blender" ]; then
+          # the free VM is usually an ARM server, so take the Blender build that matches this machine
+          case "$(uname -m)" in aarch64|arm64) arch="blender-4.5.18-linux-arm64" ;; *) arch="$BLENDER" ;; esac
+          echo "BLD=$arch" >> "$GITHUB_ENV"
+          if [ ! -x "$HOME/blender/$arch/blender" ]; then
             mkdir -p "$HOME/blender" && cd "$HOME/blender"
-            curl -sSL -o blender.tar.xz "https://download.blender.org/release/Blender4.5/$BLENDER.tar.xz"
+            curl -sSL --retry 3 -o blender.tar.xz "https://download.blender.org/release/Blender4.5/$arch.tar.xz"
             tar -xf blender.tar.xz && rm blender.tar.xz
           fi
-          "$HOME/blender/$BLENDER/blender" --version | head -3
+          "$HOME/blender/$arch/blender" --version | head -3
 
       - name: The MakeHuman system assets pack
         run: |
@@ -68,7 +72,7 @@ jobs:
       - name: MPFB
         run: |
           set -euo pipefail
-          B="$HOME/blender/$BLENDER/blender"
+          B="$HOME/blender/$BLD/blender"
           # fetch the extension zip first and install that local file: installing from a URL needs Blender's
           # online mode, and the first run silently left MPFB uninstalled (Blender then said "No module named
           # bl_ext.user_default.mpfb" when the build started)
@@ -85,7 +89,7 @@ jobs:
           set -euo pipefail
           # no --factory-startup: it loads factory preferences, which forget the extension repo the step
           # above just enabled, and Blender then reports MPFB as not installed
-          "$HOME/blender/$BLENDER/blender" -b --python-exit-code 1 \
+          "$HOME/blender/$BLD/blender" -b --python-exit-code 1 \
             --python cast/build_cast.py -- --out engine/assets --pack "$HOME/pack/system_assets.zip"
           ls -l engine/assets/*.glb
 
