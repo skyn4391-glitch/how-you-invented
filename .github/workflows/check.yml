@@ -137,12 +137,20 @@ jobs:
       - name: Commit the sheet and lineup
         run: |
           set -euo pipefail
+          d="shorts/${{ matrix.short }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "shorts/${{ matrix.short }}/out/*.jpg"
-          if git diff --cached --quiet; then echo "no sheet to commit"; exit 0; fi
-          git commit -m "Contact sheet and cast lineup of the ${{ matrix.short }} shots (CI)"
-          git push || echo "(push skipped: the branch moved on)"
+          # both matrix jobs push to main within a minute of each other, and the second was being rejected
+          # outright ("the branch moved on"), so the sheet and lineup of that Short never reached the
+          # repository and the app kept showing the previous cast. Rebase onto the tip and retry, as prep does.
+          for try in 1 2 3; do
+            git pull --rebase --autostash || true
+            git add "$d/out/*.jpg"
+            if git diff --cached --quiet; then echo "no sheet to commit"; break; fi
+            git commit -m "Contact sheet and cast lineup of the ${{ matrix.short }} shots (CI)"
+            if git push; then echo "pushed"; break; fi
+            echo "push rejected, retrying"; sleep 8
+          done
 
       - uses: actions/upload-artifact@v4
         if: always()
