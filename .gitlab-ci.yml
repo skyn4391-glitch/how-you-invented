@@ -1,0 +1,167 @@
+# GitLab CI for the LorrieEX render pipeline.
+#
+# Why this exists: the project's private GitHub repository ran its renders on GitHub Actions, and that account's
+# Actions minutes are blocked (every job dies in six seconds with "recent account payments have failed or your
+# spending limit needs to be increased"). GitLab gives a private project 400 shared-runner minutes a month, so the
+# cheap jobs (build the cast, check the scenes, render the contact sheets) run here instead.
+#
+# How it works, and why it is shaped this way:
+#   GitLab is the COMPUTE, GitHub stays the STORAGE. Every job clones the private GitHub repository with a token,
+#   does its work, and commits its results back to GitHub, so the GLBs, the lineup and the contact sheets land in
+#   the same place the app already reads. Nothing is mirrored and nothing drifts.
+#
+# Setup (once, and only the account owner can do it):
+#   1. A GitHub fine-grained token with "Contents: read and write" on skyn4391-glitch/how-you-invented.
+#   2. In the GitLab project: Settings -> CI/CD -> Variables -> add GITHUB_PAT (masked) and
+#      GITHUB_REPO = skyn4391-glitch/how-you-invented
+#   3. Run the pipeline: Build -> Pipelines -> Run pipeline. Tick "cast" the first time, so the five bodies are
+#      rebuilt with the corrected shape targets.
+
+stages: [cast, check]
+
+variables:
+  BLENDER: blender-4.5.18-linux-x64
+  MPFB_ZIP: https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip
+  PACK_ZIP: https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip
+  GIT_DEPTH: '1'
+  # the GitLab copy of the project carries this file only; the code is always taken from GitHub
+  GIT_STRATEGY: none
+
+.gh_clone: &gh_clone
+  - |
+    set -euo pipefail
+    if [ -z "${GITHUB_PAT:-}" ]; then echo "GITHUB_PAT is not set: add it in Settings -> CI/CD -> Variables"; exit 1; fi
+    if [ -z "${GITHUB_REPO:-}" ]; then echo "GITHUB_REPO is not set"; exit 1; fi
+    git clone --depth 1 "https://x-access-token:${GITHUB_PAT}@github.com/${GITHUB_REPO}.git" .
+    git config user.name "gitlab-ci[bot]"
+    git config user.email "ci@lorrieex.invalid"
+
+.gh_push: &gh_push
+  - |
+    set -euo pipefail
+    for try in 1 2 3; do
+      git pull --rebase --autostash origin main || true
+      if git diff --cached --quiet; then echo "nothing to commit"; break; fi
+      git commit -m "$COMMIT_MSG"
+      if git push origin HEAD:main; then echo "pushed"; break; fi
+      echo "push rejected, retrying"; sleep 8
+    done
+
+# ---------------------------------------------------------------------------------------------------------------------
+# 1. The cast: Blender + MPFB + the MakeHuman CC0 pack -> engine/assets/*.glb, committed back
+# ---------------------------------------------------------------------------------------------------------------------
+cast:
+  stage: cast
+  image: ubuntu:24.04
+  timeout: 60 minutes
+  cache:
+    key: blender-4.5.18-mpfb-2.0.18-system-assets
+    paths:
+      - .cache/blender
+      - .cache/pack
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web" && $RUN_CAST == "1"'
+    - changes:
+        - cast/build_cast.py
+    - when: manual
+      allow_failure: true
+  script:
+    - *gh_clone
+    - |
+      set -euo pipefail
+      apt-get update -qq
+      apt-get install -y -qq curl xz-utils git ca-certificates \
+        libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 libxext6
+    - |
+      set -euo pipefail
+      mkdir -p .cache/blender .cache/pack
+      if [ ! -x ".cache/blender/$BLENDER/blender" ]; then
+        curl -sSL -o /tmp/blender.tar.xz "https://download.blender.org/release/Blender4.5/$BLENDER.tar.xz"
+        tar -xf /tmp/blender.tar.xz -C .cache/blender
+      fi
+      ".cache/blender/$BLENDER/blender" --version | head -3
+    - |
+      set -euo pipefail
+      if [ ! -s .cache/pack/system_assets.zip ]; then
+        curl -sSL --retry 3 -o .cache/pack/system_assets.zip "$PACK_ZIP"
+      fi
+      ls -l .cache/pack/system_assets.zip
+    - |
+      set -euo pipefail
+      B=".cache/blender/$BLENDER/blender"
+      curl -sSL --retry 3 -o /tmp/mpfb.zip "$MPFB_ZIP"
+      "$B" --command extension install-file -r user_default -e /tmp/mpfb.zip
+      "$B" -b --python-expr "import bpy; bpy.ops.preferences.addon_enable(module='bl_ext.user_default.mpfb'); import bl_ext.user_default.mpfb"
+    - |
+      set -euo pipefail
+      ".cache/blender/$BLENDER/blender" -b --python-exit-code 1 \
+        --python cast/build_cast.py -- --out engine/assets --pack .cache/pack/system_assets.zip
+      ls -l engine/assets/*.glb
+    - export COMMIT_MSG="Build the LorrieEX cast with MPFB (CC0 MakeHuman system assets)"
+    - |
+      set -euo pipefail
+      git add -f engine/assets/*.glb cast/targets.txt 2>/dev/null || git add -f engine/assets/*.glb
+    - *gh_push
+  artifacts:
+    when: always
+    paths: [engine/assets/*.glb]
+    expire_in: 1 week
+
+# ---------------------------------------------------------------------------------------------------------------------
+# 2. The checks: a 12-frame smoke render, a still of every shot, the clip checker, the contact sheet and the lineup
+# ---------------------------------------------------------------------------------------------------------------------
+scene:
+  stage: check
+  image: ubuntu:24.04
+  timeout: 120 minutes
+  parallel:
+    matrix:
+      - SHORT: [curtain, high-heels]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - when: manual
+      allow_failure: true
+  script:
+    - *gh_clone
+    - |
+      set -euo pipefail
+      apt-get update -qq
+      apt-get install -y -qq curl git ca-certificates python3 python3-pip ffmpeg
+      python3 -m pip install --quiet --break-system-packages numpy pillow
+    - |
+      set -euo pipefail
+      cd engine
+      npm install --no-audit --no-fund
+      npx --no-install playwright-core install --with-deps chromium
+    - |
+      set -euo pipefail
+      d="shorts/$SHORT"
+      mkdir -p out ../out
+      cd engine && node run.mjs "$SHORT.html" film ../out/smoke.mp4 0 12
+      ffprobe -v error -show_entries stream=width,height,nb_frames -of default=nw=1 ../out/smoke.mp4
+    - |
+      set -euo pipefail
+      cd engine && node run.mjs "$SHORT.html" shotstills ../out/st
+      cd .. && python3 scripts/shotsheet.py out/st
+      mkdir -p "shorts/$SHORT/out" && cp out/st/shots_*.jpg "shorts/$SHORT/out/" || true
+    - |
+      set -euo pipefail
+      cd engine && node run.mjs "$SHORT.html" check ../out/check.json 0.2 || true
+      cd .. && python3 scripts/summarise_check.py out/check.json || true
+    - |
+      set -euo pipefail
+      python3 scripts/lineup.py "shorts/$SHORT"
+      ls -l "shorts/$SHORT/out/lineup.jpg"
+    - export COMMIT_MSG="Contact sheet and cast lineup of the $SHORT shots (CI)"
+    - |
+      set -euo pipefail
+      git add "shorts/$SHORT/out/*.jpg"
+    - *gh_push
+  artifacts:
+    when: always
+    paths:
+      - out/st
+      - out/check.json
+      - out/smoke.mp4
+      - shorts/$SHORT/out
+    expire_in: 1 week
