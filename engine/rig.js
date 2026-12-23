@@ -122,6 +122,24 @@ export async function loadPerson(name, opts = {}) {
   const fwdLocal = {};
   for (const n of ['head', 'eye.L', 'eye.R']) fwdLocal[n] = V(0, 0, 1).applyQuaternion(bone[n].getWorldQuaternion(new THREE.Quaternion()).invert());
   const fwdOf = (n) => fwdLocal[n].clone().applyQuaternion(bone[n].getWorldQuaternion(new THREE.Quaternion())).normalize();
+  // Irises, painted on: the eye asset's iris texture does not survive the GLB export (the exporter warns that more
+  // than one image feeds the shader and keeps the first), so every face rendered with blank white eyes. Two discs
+  // per eye, iris and pupil, parented to the eye BONE so they track every glance, sit 11 mm out along the bone's
+  // own forward axis, and read at close-up range even with the texture missing.
+  if (opts.iris !== false) {
+    const irisC = new THREE.Color(opts.iris || '#4a2f1c'), pupilC = new THREE.Color('#0d0a08');
+    for (const s of ['L', 'R']) {
+      const b = bone['eye.' + s]; if (!b) continue;
+      const f = fwdLocal['eye.' + s].clone().normalize(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), f);
+      const R = 0.0112 * (opts.irisSize || 1);
+      const disc = (r, col, d) => {
+        const m = new THREE.Mesh(new THREE.CircleGeometry(r, 20),
+          new THREE.MeshBasicMaterial({ color: col, toneMapped: false, side: THREE.DoubleSide }));
+        m.position.copy(f).multiplyScalar(d); m.quaternion.copy(q); m.renderOrder = 3; b.add(m);
+      };
+      disc(R, irisC, 0.0108); disc(R * 0.42, pupilC, 0.0111);
+    }
+  }
   P.b = (n) => { const b = bone[n]; if (!b) throw new Error(`${name}: no bone ${n}`); return b; };
   P.reset = () => { for (const [b, q, p] of rest) { b.quaternion.copy(q); b.position.copy(p); } root.updateMatrixWorld(true); };
   P.wp = (n) => P.b(n).getWorldPosition(new THREE.Vector3());

@@ -8,6 +8,7 @@ import { makeMoves } from './moves.js';
 import * as life from './life.js';
 import { phMat, std, tbox, rbox, cyl, windowAt } from './street.js';
 import { attach } from './rig.js';
+import { dressTo } from './wardrobe.js';
 import { TIMING } from '../shorts/high-heels/timing.js';
 import LOOK from '../shorts/high-heels/look.js';
 
@@ -177,7 +178,14 @@ const STIRRUP = new THREE.Group(); scene.add(STIRRUP); STIRRUP.visible = false;
 }
 
 // ------------------------------------------------------------ cast
-const { lorrie, rider, court } = await S.castFrom(LOOK);
+const CASTED = await S.castFrom(LOOK);
+const { lorrie, rider, court } = CASTED;
+// her clothes: the look file says what each woman wears, and wardrobe.js builds it on her own measurements, so
+// the same skirt fits a 1.62 m woman and a 1.72 m one
+for (const [role, P] of Object.entries(CASTED)) {
+  const spec = LOOK.cast?.[role]?.outfit;
+  if (spec) dressTo(P, spec);
+}
 const M = makeMoves({ place: S.place, groundAt: () => 0 });
 
 // ------------------------------------------------------------ test views (?view=name)

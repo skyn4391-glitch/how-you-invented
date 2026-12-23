@@ -138,6 +138,11 @@ CAST = [
         "shoes": "shoes01",
         "face": [("nose/nose-scale-vert-decr", 0.35), ("cheek/cheek-volume-incr", 0.30),
                  ("eye/eye-size-incr", 0.40), ("chin/chin-width-decr", 0.30)],
+        # the figure the channel casts: a narrow waist over wide hips, a fuller bust and seat, long legs. Names
+        # are MakeHuman targets; any the pack does not carry is skipped and logged, never fatal.
+        "shape": [("waist/waist-scale-horiz-decr", 0.55), ("hip/hip-scale-horiz-incr", 0.50),
+                  ("buttocks/buttocks-volume-incr", 0.55), ("breast/breast-volume-incr", 0.45),
+                  ("breast/breast-point-incr", 0.30), ("thigh/thigh-volume-incr", 0.30)],
     },
     {
         "name": "rider",            # Chinese, the taller reenactment figure: ponytail, long-legged
@@ -150,6 +155,9 @@ CAST = [
         "shoes": "shoes03",
         "face": [("nose/nose-scale-vert-decr", 0.20), ("cheek/cheek-volume-incr", 0.40),
                  ("eye/eye-size-incr", 0.30), ("chin/chin-width-decr", 0.15)],
+        "shape": [("waist/waist-scale-horiz-decr", 0.45), ("hip/hip-scale-horiz-incr", 0.55),
+                  ("buttocks/buttocks-volume-incr", 0.50), ("breast/breast-volume-incr", 0.40),
+                  ("thigh/thigh-volume-incr", 0.35)],
     },
     {
         "name": "court",            # Japanese, the courtly figure: long hair, a soft round face
@@ -162,6 +170,9 @@ CAST = [
         "shoes": "shoes03",
         "face": [("nose/nose-scale-horiz-decr", 0.25), ("cheek/cheek-volume-incr", 0.35),
                  ("eye/eye-size-incr", 0.35), ("chin/chin-width-decr", 0.25)],
+        "shape": [("waist/waist-scale-horiz-decr", 0.50), ("hip/hip-scale-horiz-incr", 0.50),
+                  ("buttocks/buttocks-volume-incr", 0.55), ("breast/breast-volume-incr", 0.50),
+                  ("breast/breast-point-incr", 0.25), ("thigh/thigh-volume-incr", 0.30)],
     },
     {
         "name": "sana",             # Thai: warm skin, high cheekbones, a fuller mouth, long hair
@@ -174,6 +185,9 @@ CAST = [
         "shoes": "shoes03",
         "face": [("cheek/cheek-volume-incr", 0.45), ("nose/nose-scale-horiz-decr", 0.20),
                  ("eye/eye-size-incr", 0.32), ("chin/chin-width-decr", 0.20)],
+        "shape": [("waist/waist-scale-horiz-decr", 0.50), ("hip/hip-scale-horiz-incr", 0.60),
+                  ("buttocks/buttocks-volume-incr", 0.60), ("breast/breast-volume-incr", 0.55),
+                  ("breast/breast-point-incr", 0.30), ("thigh/thigh-volume-incr", 0.35)],
     },
     {
         "name": "linh",             # Vietnamese: petite and fine-boned, straight brows, long straight hair
@@ -186,6 +200,9 @@ CAST = [
         "shoes": "shoes01",
         "face": [("nose/nose-scale-vert-decr", 0.30), ("nose/nose-scale-horiz-decr", 0.22),
                  ("eye/eye-size-incr", 0.38), ("chin/chin-width-decr", 0.32)],
+        "shape": [("waist/waist-scale-horiz-decr", 0.55), ("hip/hip-scale-horiz-incr", 0.45),
+                  ("buttocks/buttocks-volume-incr", 0.45), ("breast/breast-volume-incr", 0.35),
+                  ("thigh/thigh-volume-incr", 0.25)],
     },
 ]
 
@@ -244,7 +261,7 @@ def main():
         macro["race"] = {"asian": 1.0, "caucasian": 0.0, "african": 0.0}
         basemesh = HumanService.create_human(macro_detail_dict=macro, feet_on_ground=True)
 
-        for target_name, weight in who["face"]:
+        for target_name, weight in (who["face"] + who.get("shape", [])):
             if not targets_root:
                 break
             path = os.path.join(targets_root, target_name + ".target.gz")
