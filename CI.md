@@ -2,76 +2,60 @@
 
 GitHub Actions is blocked on this account — every job stops in six seconds with *"recent account payments have
 failed or your spending limit needs to be increased"* — because GitHub meters Actions minutes on private repositories.
-GitLab's free tier is 400 minutes a month, not unlimited.
+GitLab's free tier is 400 minutes a month, not unlimited, and the always-free VMs at Oracle and Google both want a
+card on file.
 
-The one option that is free without limit and keeps this repository private is a **self-hosted runner**: GitHub does not
-meter Actions minutes for self-hosted runners at all. A small always-free VM runs the same workflows unchanged, and the
-casts, lineups and contact sheets land in this repository exactly as before.
+The one option that needs **no card, no minutes and keeps the repository private** is a qualifying runner on your
+**free Colab VM**: GitHub does not meter Actions minutes for self-hosted runners, and Colab runs from the browser on
+your phone. `colab/runner.ipynb` is that runner.
 
 ## What you need
 
-- A free VM. **Oracle Cloud Always Free** gives 4 ARM cores and 24 GB, free with no time limit; Google Cloud's
-  `e2-micro` is another. Both want a card for identity and neither charges it.
-- About ten minutes at the VM's console.
+- Nothing but the browser you have — no card, no second machine.
+- One thing from GitHub: **Settings → Actions → Runners → New self-hosted runner**, and the registration token it shows
+  (it lasts about an hour).
 
 ## Setting it up
 
-1. On GitHub, go to **Settings → Actions → Runners → New self-hosted runner** and copy the registration token it shows
-   (it is only good for about an hour — if it expires, make another).
+1. Open `colab/runner.ipynb` in [Colab](https://colab.research.google.com) (File → Upload notebook → pick it from
+   Files, or drag it into Colab from the app).
+2. Run the first cell and paste the registration token.
+3. Run the second cell — it installs what the runs need and the runner itself.
+4. Run the third cell — the runner's log scrolls in the cell. **Keep the tab open**: the VM is the runner. Close it and
+   the next queued job waits for you to open it again.
+5. On GitHub, **Settings → Secrets and variables → Actions → Variables → New repository variable**: `RUNNER` —
+   `self-hosted`.
 
-2. On the VM, in its terminal:
+Every workflow now starts with `runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}`, so the moment `RUNNER` is set, the
+jobs go to the Colab VM and cost no minutes. Delete the variable and they go back to GitHub's runners the day the
+billing is fixed.
 
-   ```
-   curl -sSL https://raw.githubusercontent.com/skyn4391-glitch/how-you-invented/main/ci/runner-setup.sh | bash -s -- <registration-token>
-   ```
-
-   If that raw URL asks for a sign-in, because the repository is private, fetch the script with a short-lived token
-   instead (GitHub → Settings → Developer settings → Personal access tokens → Fine-grained → Contents: Read):
-
-   ```
-   curl -sSL -H "Authorization: Bearer <github-token>" \
-     https://raw.githubusercontent.com/skyn4391-glitch/how-you-invented/main/ci/runner-setup.sh | bash -s -- <registration-token>
-   ```
-
-   The script installs what the runs need (Blender's libraries, ffmpeg, Python) and the runner itself, picks the ARM build
-   if the VM is ARM, and starts it.
-
-3. On GitHub, **Settings → Secrets and variables → Actions → Variables → New repository variable**:
-   - `RUNNER` — `self-hosted`
-
-That is all. Every workflow now starts with
-
-```
-runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
-```
-
-so the moment `RUNNER` is set, the jobs go to the free VM and cost no minutes. Delete the variable and they go back to
-GitHub's runners the day the billing is fixed.
+The Colab VM has 2 cores. For the whole film, set one more variable: `SHARDS` — `2` (see `curtain.yml`); 12 shards at
+once will fight over two cores. The cast and the scene checks run as they are.
 
 ## What runs, and how long
 
-| Workflow | What it does | On the VM |
+| Workflow | What it does | On the Colab VM |
 |---|---|---|
-| `cast` | Blender + MPFB → the five GLBs → committed (runs only when `build_cast.py` changes, or by hand) | ~2 min |
+| `cast` | Blender + MPFB → the five GLBs → committed (runs only when `build_cast.py` changes, or by hand) | ~8 min |
 | `check` (script) | the word clock and the pacing check | seconds |
-| `check` (scene) | a 12-frame smoke render, a still of every shot, the clip checker, the contact sheet and the lineup → committed | ~8–14 min a film, the two films in parallel |
-| `curtain` | the whole 45 s film in 12 shards, joined, scored and published to its release | 30–40 min |
+| `check` (scene) | a 12-frame smoke render, a still of every shot, the clip checker, the contact sheet and the lineup → committed | ~14–55 min a film |
+| `curtain` | the whole 45 s film in shards, joined, scored and published to its release | ~35–90 min with `SHARDS=2` |
 
-Nothing is metered, so the full film render can run here as often as you like.
+Nothing is metered, so the film can run here as often as you like while the tab is open.
 
-## When something fails
+## If the Colab session drops
 
-On GitHub: **Actions → the run → the job → the log**. The failures this setup is most likely to hit, and what they mean:
+The runner stops with the tab. Open the notebook again and run cells 2 (with the same token while it lasts) and 3; a
+job that was in flight starts again on the next push.
 
-- **A job waits forever, or says no runner matched** — `RUNNER` is not set, or not spelled `self-hosted`; the runner's
-  labels must include `self-hosted`.
-- **"Command not found: node"** — the runner was started before Node was installed. Installing Node 20 as the `runner`
-  user (not with `apt`'s nodejs, which is too old) fixes it; the workflows' `setup-node` then finds it.
-- **"Could not get the display / failed to launch chromium"** — the Playwright browser dependencies need `sudo`; the setup
-  script installs them and gives the runner user `sudo`.
-- **Blender quits on a missing `.so`** — add the library to the `apt-get install` line in `ci/runner-setup.sh` and re-run it.
-- **The cast job says "MPFB is not enabled"** — the same extension-install step as on GitHub; re-run the job, it fetches the
-  extension zip fresh each time.
+## The other ways, for reference
 
-The GitLab pipeline in `.gitlab-ci.yml` and `GITLAB.md` stay in the repository as the alternative (400 minutes a month), and the
-GitHub workflows remain the primary path.
+- **A public repository** — Actions is unlimited and free with no card, but the code, the cast and every render become
+  visible to anyone.
+- **Oracle Cloud Always Free** (4 ARM cores, 24 GB) or a computer of your own as a permanent runner, with
+  `ci/runner-setup.sh` — unlimited, private, but the always-free VMs want a card for identity.
+- **GitLab** — 400 minutes a month, no card (the pipeline is in `.gitlab-ci.yml`, the setup in `GITLAB.md`).
+
+The setup ends with: on any of the three, the first run is the cast rebuild with the corrected shape targets, then the
+lineup with the irises and the new clothes, then the film.

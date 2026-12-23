@@ -205,7 +205,8 @@ jobs:
         id: plan
         run: |
           set -euo pipefail
-          python - "${{ inputs.shards || '12' }}" "${{ inputs.fps || '30' }}" "${{ inputs.smoke || 'false' }}" <<'PY'
+          # the free Colab VM has two cores: SHARDS=2 keeps two renders going instead of twelve fighting each other
+          python - "${{ inputs.shards || vars.SHARDS || '12' }}" "${{ inputs.fps || '30' }}" "${{ inputs.smoke || 'false' }}" <<'PY'
           import json, os, sys
           shards, fps, smoke = max(1, int(sys.argv[1])), float(sys.argv[2]), sys.argv[3] == 'true'
           d = json.load(open('out/events.json'))
