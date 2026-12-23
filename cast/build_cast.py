@@ -248,6 +248,22 @@ def main():
                 targets_root = os.path.join(r, "targets")
                 break
     print("targets:", targets_root)
+    # Print the body-shape targets this pack really carries. Their names were guessed once and four of six were
+    # wrong, so the build silently skipped them and the figures came out slim; a list in the log ends the guessing.
+    if targets_root:
+        want = ("hip", "waist", "breast", "butt", "thigh", "stomach", "torso", "cup", "pelvis")
+        seen = set()
+        for dirpath, _dirs, files in os.walk(targets_root):
+            group = os.path.basename(dirpath).lower()
+            for f in files:
+                if not f.endswith(".target.gz"):
+                    continue
+                low = f.lower()
+                if any(k in low for k in want) or any(k in group for k in want):
+                    seen.add(os.path.join(group, f[:-len(".target.gz")]))
+        for n in sorted(seen):
+            print("TARGET", n)
+        print("targets listed:", len(seen))
     os.makedirs(out_dir, exist_ok=True)
     made = []
 
