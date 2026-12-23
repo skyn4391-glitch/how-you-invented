@@ -109,7 +109,8 @@ export function dress(P, o = {}) {
   const H = heights(P), N = 32, y0 = H.chest - 0.03, yW = H.waist + 0.03, y1 = Math.max(H.knee - 0.12, y0 - (o.len ?? 0.74));
   const rC = bodyRing(P, y0, N).map((r) => r + 0.012), rW = bodyRing(P, yW, N).map((r) => r + 0.008);
   const hip = bodyRing(P, H.hip, N), r1 = hip.map((r) => Math.max(r, 0.1) * (o.flare ?? 1.7) + 0.025);
-  const g = new THREE.Group(); g.name = 'dress', mat = cloth(o.color || '#6d1f3a');
+  const g = new THREE.Group(); g.name = 'dress';
+  const mat = cloth(o.color || '#6d1f3a');
   const top = new THREE.Mesh(panel(P, { y0, y1: yW, r0: rC, r1: rW, N }), mat);
   const low = new THREE.Mesh(panel(P, { y0: yW, y1, r0: rW, r1, N, pleats: o.pleats ?? 26, amp: 0.045 }), mat);
   for (const m of [top, low]) { m.castShadow = m.receiveShadow = true; g.add(m); }
