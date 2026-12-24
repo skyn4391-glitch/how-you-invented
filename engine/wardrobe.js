@@ -19,7 +19,7 @@ function bodyRing(P, y, N = 32, tol = 0.035) {
       m.getVertexPosition(i, v); v.applyMatrix4(m.matrixWorld);
       if (Math.abs(v.y - y) > tol) continue;
       const dx = v.x - cx, dz = v.z - cz, a = Math.atan2(dz, dx);
-      const k = ((Math.round((a + Math.PI) / TAU * N) % N) + N) % N;
+      const k = ((Math.round(a / TAU * N) % N) + N) % N;
       rad[k] = Math.max(rad[k], Math.hypot(dx, dz));
     }
   }
@@ -35,7 +35,7 @@ const heights = (P) => ({
 
 // A garment panel: rings from y0 (with radii r0) to y1 (radii r1), N round, capped so nothing is seen through.
 // pleats adds a vertical fold pattern (a pleated skirt, the way a real one hangs); gather pulls the hem in a little.
-function panel(P, { y0, y1, r0, r1, N = 32, pleats = 0, amp = 0.012, hemDrop = 0 }) {
+function panel(P, { y0, y1, r0, r1, N = 32, pleats = 0, amp = 0.012, hemDrop = 0, slit = 0 }) {
   const g = new THREE.BufferGeometry(), pos = [], idx = [];
   const cx = P.root.position.x, cz = P.root.position.z, RINGS = 6;
   for (let j = 0; j <= RINGS; j++) {
@@ -48,6 +48,11 @@ function panel(P, { y0, y1, r0, r1, N = 32, pleats = 0, amp = 0.012, hemDrop = 0
     }
   }
   for (let j = 0; j < RINGS; j++) for (let i = 0; i < N; i++) {
+    if (slit && j >= RINGS - 2) {
+      const a = ((i + 0.5) / N) * TAU;
+      const d = Math.atan2(Math.sin(a - 3 * Math.PI / 2), Math.cos(a - 3 * Math.PI / 2));
+      if (Math.abs(d) < slit) continue;
+    }
     const a = j * N + i, b = j * N + (i + 1) % N, c = (j + 1) * N + i, d = (j + 1) * N + (i + 1) % N;
     idx.push(a, c, b, b, c, d);
   }
@@ -82,7 +87,7 @@ export function skirt(P, o = {}) {
   const hip = bodyRing(P, H.hip, N);
   const r1 = hip.map((r) => Math.max(r, 0.1) * (o.flare ?? 1.55) + 0.02);
   const g = new THREE.Group(); g.name = 'skirt';
-  const m = new THREE.Mesh(panel(P, { y0, y1, r0, r1, N, pleats: o.pleats ?? 22, amp: 0.045 }), cloth(o.color || '#232a38'));
+  const m = new THREE.Mesh(panel(P, { y0, y1, r0, r1, N, pleats: o.pleats ?? 22, amp: 0.045, slit: o.slit ?? 0.16 }), cloth(o.color || '#232a38'));
   m.castShadow = m.receiveShadow = true; g.add(m);
   if (o.mark !== false) mark(P, g, y1 + 0.05, r1.reduce((a, b) => a + b, 0) / N, o.markColor);
   P.root.add(g); return g;
@@ -137,9 +142,68 @@ export function heels(P, o = {}) {
 export function dressTo(P, spec = {}) {
   if (spec.undress !== false) for (const m of P.meshes) if (/suit|shoes/.test(m.name)) m.visible = false;
   const made = [];
-  if (spec.dress) made.push(dress(P, spec.dress));
+  if (spec.dress || spec.top) fittedBodice(P, spec.dress || spec.top, !!spec.top, spec.skirt || spec.dress);
+  if (spec.dress) made.push(skirt(P, { len: 0.58, ...spec.dress }));
   if (spec.skirt) made.push(skirt(P, spec.skirt));
-  if (spec.top) made.push(cropTop(P, spec.top));
   if (spec.heels) made.push(heels(P, spec.heels));
   return made;
+}
+
+
+// A fitted satin layer in rest coordinates: the neckline moves with the skinned torso.
+function fittedBodice(P, spec, cropped, bottom) {
+  const local = P.root.matrixWorld.clone().invert();
+  const eye = P.wp('eye.L').applyMatrix4(local);
+  const hip = P.wp('upperleg01.L').applyMatrix4(local).y;
+  const shoulder = P.wp('upperarm01.L').applyMatrix4(local).y;
+  const waist = P.wp('spine03').applyMatrix4(local).y;
+  const span = shoulder - waist;
+  const cut = { lorrie: 0, rider: 1, court: 2, sana: 3, linh: 4 }[P.name] ?? 0;
+  for (const mesh of P.meshes.filter(m => m.isSkinnedMesh && /body/.test(m.name))) {
+    const geo = mesh.geometry = mesh.geometry.clone();
+    const coords = [], v = V();
+    for (let i = 0; i < geo.attributes.position.count; i++) {
+      mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld).applyMatrix4(local);
+      coords.push(v.x / P.height, (v.y - waist) / span, v.z / P.height);
+    }
+    geo.setAttribute('tailor', new THREE.Float32BufferAttribute(coords, 3));
+    const mat = mesh.material = mesh.material.clone();
+    mat.customProgramCacheKey = () => 'satin-cut-v1';
+    mat.onBeforeCompile = shader => {
+      shader.uniforms.fabric = { value: new THREE.Color(spec.color) };
+      shader.uniforms.styleCut = { value: cut };
+      shader.uniforms.lowerEdge = { value: cropped ? 0.23 : -0.12 };
+      shader.vertexShader = 'attribute vec3 tailor; varying vec3 fit;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfit = tailor;');
+      shader.uniforms.trim = { value: new THREE.Color(bottom?.color || spec.color) };
+      shader.uniforms.landmarks = { value: new THREE.Vector4(Math.abs(eye.x)/P.height, (eye.y-waist)/span, (hip-waist)/span, span/P.height) };
+      shader.uniforms.rose = { value: new THREE.Color(['#ef7894','#ce4454','#f294a4','#fc8562','#cf638e'][cut]) };
+      shader.fragmentShader = 'varying vec3 fit; uniform vec3 fabric, trim, rose; uniform vec4 landmarks; uniform float styleCut, lowerEdge;\n' + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        float xAbs = abs(fit.x);
+        float hipY = (fit.y-landmarks.z)*landmarks.w;
+        float hem = -0.074 + 0.038*smoothstep(0.02,0.085,xAbs)*smoothstep(0.,0.035,-fit.z);
+        if (fit.y < 0.05 && hipY > hem && xAbs < 0.14) {
+          diffuseColor.rgb = hipY < hem+0.002 || fit.y>0.023 ? vec3(.85,.55,.21) : trim;
+        }
+        vec2 cheek = vec2(xAbs-landmarks.x,(fit.y-landmarks.y)*landmarks.w);
+        if (fit.z > 0.012) {
+          float blush = length((cheek-vec2(.006,-.014))/vec2(.014,.009));
+          diffuseColor.rgb = mix(diffuseColor.rgb,rose,.32*(1.-smoothstep(.05,1.,blush)));
+          float shimmer = length((cheek-vec2(.002,.005))/vec2(.011,.004));
+          diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.98,.64,.43),.36*(1.-smoothstep(.1,1.,shimmer)));
+        }
+        float sideX = abs(fit.x);
+        float u = clamp(sideX / 0.046, 0., 1.);
+        float edge = 0.52 + 0.32*u;
+        if (styleCut == 1.) edge = 0.57 + 0.24*u*u;
+        if (styleCut == 2.) edge = 0.55 + 0.24*sin(2.4*u);
+        if (styleCut == 3.) edge = 0.54 + 0.29*sqrt(u);
+        if (styleCut == 4.) edge = 0.56 + 0.30*u + fit.x*1.2;
+        edge = mix(0.69, edge, smoothstep(0., 0.025, fit.z));
+        bool strap = styleCut != 2. && abs(sideX - (styleCut == 3. ? 0.04 : 0.055)) < 0.006;
+        if (fit.y > lowerEdge && sideX < 0.098 && (fit.y < edge || (strap && fit.y < 1.16))) {
+          float piping = min(abs(edge-fit.y), fit.y-lowerEdge);
+          diffuseColor.rgb = mix(fabric, vec3(0.92,0.65,0.29), !strap && piping < 0.012 ? 0.82 : 0.0);
+        }`);
+    };
+  }
 }

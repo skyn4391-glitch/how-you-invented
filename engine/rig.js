@@ -89,11 +89,11 @@ export async function loadPerson(name, opts = {}) {
       meshes.push(o); o.castShadow = o.receiveShadow = true; o.frustumCulled = false;
       const m = o.material, n = o.name;
       m.envMapIntensity = 0.8; m.transparent = false; m.depthWrite = true; m.opacity = 1;   // glTF marks skin/clothes BLEND: sorting made faces see-through
-      if (/short0|ponytail|bob0|eyebrow|eyelash/.test(n)) { m.alphaTest = 0.4; m.side = THREE.DoubleSide; m.roughness = 0.7; if (/eyelash/.test(n)) m.color = new THREE.Color('#2a1a12'); }
+      if (/short0|ponytail|bob0|long0|eyebrow|eyelash/.test(n)) { m.alphaTest = 0.4; m.side = THREE.DoubleSide; m.roughness = 0.7; if (/eyelash/.test(n)) m.color = new THREE.Color('#2a1a12'); }
       if (/body/.test(n)) { m.roughness = 0.68; if ('specularIntensity' in m) m.specularIntensity = 0.12; }   // full skin shine drew white slivers in the lip line, nostrils and eye corners under a close light
       if (/suit|shoes/.test(n)) m.roughness = 0.88;
       if (/high-poly/.test(n)) { m.roughness = 0.12; m.transparent = true; m.depthWrite = false; o.renderOrder = 2; }
-      if (opts.hair && /short0|ponytail|bob0|eyebrow/.test(n) && m.map) { m.map = rampTexture(m.map, ...opts.hair); m.color = new THREE.Color('#ffffff'); }
+      if (opts.hair && /short0|ponytail|bob0|long0|eyebrow/.test(n) && m.map) { m.map = rampTexture(m.map, ...opts.hair); m.color = new THREE.Color('#ffffff'); }
       if (/eyelash/.test(n)) { m.normalMap = null; m.envMapIntensity = 0; if ('specularIntensity' in m) m.specularIntensity = 0; }
       if (/eyebrow/.test(n)) { m.roughness = 1; m.normalMap = null; m.envMapIntensity = 0; if ('specularIntensity' in m) m.specularIntensity = 0; if (opts.brow) m.color = new THREE.Color(opts.brow); }   // pale brow texture + a strong normal map: ramped and lit it came out white
       for (const [re, col] of Object.entries(opts.tint || {})) if (new RegExp(re).test(n)) m.color = new THREE.Color(col);
@@ -110,7 +110,7 @@ export async function loadPerson(name, opts = {}) {
   }
   if (opts.shoes) for (const m of meshes.filter((m) => /shoes/.test(m.name) && m.material.map)) { m.material.map = recolour(m.material.map, null, opts.shoes, opts.shoes); m.material.color = new THREE.Color('#ffffff'); }
   if (opts.skin && body) body.material.color = new THREE.Color(opts.skin);
-  tuckSkin(body, meshes.filter((m) => /suit/.test(m.name)), opts.tuck ?? 0.008);
+  if (!opts.outfit) tuckSkin(body, meshes.filter((m) => /suit/.test(m.name)), opts.tuck ?? 0.008);
   let top = 0; { const p = body.geometry.attributes.position, v = new THREE.Vector3(); body.updateMatrixWorld(true);
     for (let i = 0; i < p.count; i += 7) { v.fromBufferAttribute(p, i); body.localToWorld(v); top = Math.max(top, v.y); } }
   const scale = opts.height ? opts.height / top : 1; model.scale.setScalar(scale);
@@ -128,16 +128,28 @@ export async function loadPerson(name, opts = {}) {
   // own forward axis, and read at close-up range even with the texture missing.
   if (opts.iris !== false) {
     const irisC = new THREE.Color(opts.iris || '#4a2f1c'), pupilC = new THREE.Color('#0d0a08');
+    // the eye mesh is transparent (depthWrite false, renderOrder 2): the discs must draw after it, and they
+    // sit on the measured front of the eyeball (not an assumed 11 mm that ended up behind the eye surface)
+    const eyeMesh = meshes.find((m) => /high-poly/.test(m.name));
     for (const s of ['L', 'R']) {
       const b = bone['eye.' + s]; if (!b) continue;
       const f = fwdLocal['eye.' + s].clone().normalize(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), f);
-      const R = 0.0112 * (opts.irisSize || 1);
-      const disc = (r, col, d) => {
-        const m = new THREE.Mesh(new THREE.CircleGeometry(r, 20),
-          new THREE.MeshBasicMaterial({ color: col, toneMapped: false, side: THREE.DoubleSide }));
-        m.position.copy(f).multiplyScalar(d); m.quaternion.copy(q); m.renderOrder = 3; b.add(m);
+      let front = 0.0112;
+      if (eyeMesh) {
+        const c = b.getWorldPosition(V()), v = V(), p = eyeMesh.geometry.attributes.position;
+        const fw = f.clone().applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion())).normalize();
+        for (let i = 0; i < p.count; i++) {
+          eyeMesh.getVertexPosition(i, v); eyeMesh.localToWorld(v); if (v.distanceTo(c) > 0.032) continue;
+          front = Math.max(front, v.clone().sub(c).dot(fw));
+        }
+      }
+      const R = Math.min(0.0060, Math.max(0.0046, front * 0.46)) * (opts.irisSize || 1);
+      const disc = (r, col, d, order) => {
+        const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24),
+          new THREE.MeshBasicMaterial({ color: col, toneMapped: false, side: THREE.DoubleSide, transparent: true, depthTest: true, depthWrite: false }));
+        m.position.copy(f).multiplyScalar(d); m.quaternion.copy(q); m.renderOrder = order; b.add(m);
       };
-      disc(R, irisC, 0.0108); disc(R * 0.42, pupilC, 0.0111);
+      disc(R, irisC, front + 0.0004, 4); disc(R * 0.42, pupilC, front + 0.0007, 5);
     }
   }
   P.b = (n) => { const b = bone[n]; if (!b) throw new Error(`${name}: no bone ${n}`); return b; };

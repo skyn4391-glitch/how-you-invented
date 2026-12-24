@@ -7,6 +7,7 @@ import { makeStage, V } from './stage.js';
 import { makeMoves } from './moves.js';
 import * as life from './life.js';
 import { phMat } from './street.js';
+import { dressTo } from './wardrobe.js';
 
 const q = new URLSearchParams(location.search);
 const LOOK = (await import(q.get('look') || '../shorts/hammock/look.js')).default;
@@ -17,7 +18,12 @@ lawn.geometry.attributes.uv.array.forEach((v, i, a) => { a[i] = v * 40 / 2.5; })
 const wall = new THREE.Mesh(new THREE.PlaneGeometry(30, 8), phMat('white_stucco')); wall.position.set(0, 4, -4); wall.receiveShadow = true; S.scene.add(wall);
 S.fitShadow(V(0, 1, 0), 6);
 
-const cast = Object.values(await S.castFrom(LOOK)), n = cast.length, gap = 0.85, x0 = -gap * (n - 1) / 2;
+const people = await S.castFrom(LOOK);
+for (const [role, P] of Object.entries(people)) {
+  const outfit = LOOK.cast[role].outfit;
+  if (outfit) dressTo(P, outfit);
+}
+const cast = Object.values(people), n = cast.length, gap = 1.25, x0 = -gap * (n - 1) / 2;
 const pose = (t) => cast.forEach((P, i) => { M.stand(P, x0 + i * gap, 0, 0, t, {}); });
 const V_ = {}, at = (i) => x0 + i * gap, tanH = Math.tan(20 * Math.PI / 180) * 1080 / 1920;
 cast.forEach((P, i) => {

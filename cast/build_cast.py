@@ -140,8 +140,10 @@ CAST = [
         "hair": "bob01",
         "clothes": "female_casualsuit01",
         "shoes": "shoes01",
-        "face": [("nose/nose-scale-vert-decr", 0.35), ("cheek/cheek-volume-incr", 0.30),
-                 ("eye/eye-size-incr", 0.40), ("chin/chin-width-decr", 0.30)],
+        "face": [("nose/nose-scale-vert-decr", 0.35), ("cheek/l-cheek-volume-incr", 0.30),
+                 ("cheek/r-cheek-volume-incr", 0.30), ("eyes/l-eye-scale-incr", 0.40),
+                 ("eyes/r-eye-scale-incr", 0.40), ("chin/chin-width-decr", 0.30),
+                 ("mouth/mouth-cupidsbow-incr", 0.25)],
         # the figure the channel casts: a narrow waist over wide hips, a fuller bust and seat, long legs. Names
         # are MakeHuman targets; any the pack does not carry is skipped and logged, never fatal.
         "shape": [("torso/measure-waist-circ-decr", 0.55), ("torso/measure-hips-circ-incr", 0.60),
@@ -158,8 +160,10 @@ CAST = [
         "hair": "ponytail01",
         "clothes": "female_elegantsuit01",
         "shoes": "shoes03",
-        "face": [("nose/nose-scale-vert-decr", 0.20), ("cheek/cheek-volume-incr", 0.40),
-                 ("eye/eye-size-incr", 0.30), ("chin/chin-width-decr", 0.15)],
+        "face": [("nose/nose-scale-vert-decr", 0.20), ("cheek/l-cheek-volume-incr", 0.40),
+                 ("cheek/r-cheek-volume-incr", 0.40), ("eyes/l-eye-scale-incr", 0.30),
+                 ("eyes/r-eye-scale-incr", 0.30), ("chin/chin-width-decr", 0.15),
+                 ("mouth/mouth-cupidsbow-incr", 0.15)],
         "shape": [("torso/measure-waist-circ-decr", 0.45), ("torso/measure-hips-circ-incr", 0.60),
                   ("torso/measure-bust-circ-incr", 0.45), ("torso/measure-waisttohip-dist-decr", 0.30),
                   ("buttocks/buttocks-volume-incr", 0.55), ("breast/breast-volume-vert-up", 0.40),
@@ -174,8 +178,10 @@ CAST = [
         "hair": "long01",
         "clothes": "female_elegantsuit01",
         "shoes": "shoes03",
-        "face": [("nose/nose-scale-horiz-decr", 0.25), ("cheek/cheek-volume-incr", 0.35),
-                 ("eye/eye-size-incr", 0.35), ("chin/chin-width-decr", 0.25)],
+        "face": [("nose/nose-scale-horiz-decr", 0.25), ("cheek/l-cheek-volume-incr", 0.35),
+                 ("cheek/r-cheek-volume-incr", 0.35), ("eyes/l-eye-scale-incr", 0.35),
+                 ("eyes/r-eye-scale-incr", 0.35), ("chin/chin-width-decr", 0.25),
+                 ("mouth/mouth-cupidsbow-decr", 0.20)],
         "shape": [("torso/measure-waist-circ-decr", 0.50), ("torso/measure-hips-circ-incr", 0.55),
                   ("torso/measure-bust-circ-incr", 0.50), ("torso/measure-waisttohip-dist-decr", 0.34),
                   ("buttocks/buttocks-volume-incr", 0.60), ("breast/breast-volume-vert-up", 0.45),
@@ -190,8 +196,10 @@ CAST = [
         "hair": "long01",
         "clothes": "female_casualsuit01",
         "shoes": "shoes03",
-        "face": [("cheek/cheek-volume-incr", 0.45), ("nose/nose-scale-horiz-decr", 0.20),
-                 ("eye/eye-size-incr", 0.32), ("chin/chin-width-decr", 0.20)],
+        "face": [("cheek/l-cheek-volume-incr", 0.45), ("cheek/r-cheek-volume-incr", 0.45),
+                 ("nose/nose-scale-horiz-decr", 0.20), ("eyes/l-eye-scale-incr", 0.32),
+                 ("eyes/r-eye-scale-incr", 0.32), ("chin/chin-width-decr", 0.20),
+                 ("mouth/mouth-cupidsbow-incr", 0.35)],
         "shape": [("torso/measure-waist-circ-decr", 0.50), ("torso/measure-hips-circ-incr", 0.65),
                   ("torso/measure-bust-circ-incr", 0.55), ("torso/measure-waisttohip-dist-decr", 0.32),
                   ("buttocks/buttocks-volume-incr", 0.60), ("breast/breast-volume-vert-up", 0.45),
@@ -207,7 +215,9 @@ CAST = [
         "clothes": "female_elegantsuit01",
         "shoes": "shoes01",
         "face": [("nose/nose-scale-vert-decr", 0.30), ("nose/nose-scale-horiz-decr", 0.22),
-                 ("eye/eye-size-incr", 0.38), ("chin/chin-width-decr", 0.32)],
+                 ("cheek/l-cheek-volume-incr", 0.22), ("cheek/r-cheek-volume-incr", 0.22),
+                 ("eyes/l-eye-scale-incr", 0.38), ("eyes/r-eye-scale-incr", 0.38),
+                 ("chin/chin-width-decr", 0.32)],
         "shape": [("torso/measure-waist-circ-decr", 0.55), ("torso/measure-hips-circ-incr", 0.50),
                   ("torso/measure-bust-circ-incr", 0.40), ("torso/measure-waisttohip-dist-decr", 0.30),
                   ("buttocks/buttocks-volume-incr", 0.45), ("breast/breast-volume-vert-up", 0.30),
@@ -293,8 +303,11 @@ def main():
         macro.update(who["macro"])
         macro["race"] = {"asian": 1.0, "caucasian": 0.0, "african": 0.0}
         basemesh = HumanService.create_human(macro_detail_dict=macro, feet_on_ground=True)
+        basemesh.name = basemesh.data.name = "body"
 
         for target_name, weight in (who["face"] + who.get("shape", [])):
+            if target_name in ("torso/measure-bust-circ-incr", "buttocks/buttocks-volume-incr"):
+                weight = min(0.70, weight + 0.09)
             if not targets_root:
                 break
             path = os.path.join(targets_root, target_name + ".target.gz")
@@ -338,30 +351,32 @@ def main():
                 print("  (missing asset, skipped:", subdir + "/" + fname + ")")
                 continue
             try:
+                before = {o.as_pointer() for o in bpy.data.objects if o.type == 'MESH'}
                 HumanService.add_mhclo_asset(path, basemesh, asset_type=atype, material_type="GAMEENGINE")
+                role = os.path.splitext(fname)[0]
+                if subdir == 'clothes':
+                    role = 'shoes' if role == who['shoes'] else 'suit'
+                for obj in bpy.data.objects:
+                    if obj.type == 'MESH' and obj.as_pointer() not in before:
+                        obj.name = obj.data.name = role
                 print("  added", subdir + "/" + fname)
             except Exception as e:                  # noqa: BLE001
                 print("  asset failed", subdir + "/" + fname, e)
 
         # The engine finds the body, the clothes and the shoes by name (engine/rig.js: /body/, /suit/, /shoes/).
-        # MPFB names the basemesh "base" and the clothes after their file ("female_casualsuit01"), so the first
-        # build loaded and then died with "Cannot read properties of undefined (reading 'geometry')" when
-        # rig.js asked the body mesh for its vertices. Rename them to what the kit's own bodies use.
-        for o in list(bpy.data.objects):
-            if o.type != "MESH":
-                continue
-            low = o.name.lower()
-            want = None
-            if "base" in low or "basemesh" in low or "human" in low:
-                want = "body"
-            elif "suit" in low or "clothes" in low:
-                want = "suit"
-            elif "shoe" in low or "boot" in low:
-                want = "shoes"
-            if want and o.name != want:
-                o.name = want
-                o.data.name = want
-        print("  meshes:", [o.name for o in bpy.data.objects if o.type == "MESH"])
+        # MPFB named every asset object after the shared basemesh ("base", "base.001", ...), so the old rename
+        # pass turned the whole character into "body" and the engine could no longer tell the built-in suit or
+        # shoes from skin. Each asset is now named from the file it came from (eyes stay "high-poly" so the
+        # transparent-eye material rule still finds them; clothes become "suit"; shoes become "shoes").
+        roles = {o.name for o in bpy.data.objects if o.type == 'MESH'}
+        missing = {'body', 'suit', 'shoes', 'high-poly', 'eyebrow001', 'eyelashes01', who['hair']} - roles
+        if missing:
+            raise RuntimeError(f"{who['name']} missing mesh roles: {sorted(missing)}")
+        # Keep the skin under removable clothing intact when glTF applies modifiers.
+        for mod in basemesh.modifiers:
+            if mod.type == 'MASK' and any(key in (mod.name + mod.vertex_group).lower() for key in ('suit', 'shoes')):
+                mod.show_viewport = mod.show_render = False
+        print('  meshes:', sorted(roles))
 
         # everything the character owns, selected for the export: the rig and every mesh parented under it
         bpy.ops.object.select_all(action="DESELECT")
