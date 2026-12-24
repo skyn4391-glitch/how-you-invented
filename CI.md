@@ -1,13 +1,21 @@
-# Rendering on a free VM
+# Rendering on GitHub (public repository)
 
-GitHub Actions is blocked on this account — every job stops in six seconds with *"recent account payments have
+**Decision: the repository is public.** Public repositories get unlimited GitHub-hosted Actions minutes with no card,
+so the default `runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}` lines use GitHub's own runners and nothing below needs
+to be set. Leave `RUNNER` and `SHARDS` unset.
+
+To switch: on GitHub, repository → **Settings → General → Danger Zone → Change visibility → Make public**.
+
+The notes below are the alternatives kept for reference (they are not needed while the repository is public).
+
+---
+
+GitHub Actions was blocked on this account — every job stopped in six seconds with *"recent account payments have
 failed or your spending limit needs to be increased"* — because GitHub meters Actions minutes on private repositories.
 GitLab's free tier is 400 minutes a month, not unlimited, and the always-free VMs at Oracle and Google both want a
 card on file.
 
-The one option that needs **no card, no minutes and keeps the repository private** is a qualifying runner on your
-**free Colab VM**: GitHub does not meter Actions minutes for self-hosted runners, and Colab runs from the browser on
-your phone. `colab/runner.ipynb` is that runner.
+The routes that needed no card and kept the repository private:
 
 ## What you need
 

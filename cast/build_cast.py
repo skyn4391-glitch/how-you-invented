@@ -1,4 +1,8 @@
-"""Build LorrieEX's cast: adult East Asian women, modelled with MPFB (MakeHuman for Blender), exported as GLB.
+"""Build the LorrieEX cast: five adult Asian women, modelled with MPFB (MakeHuman for Blender), exported as GLB.
+
+This build carries the corrected shape targets from the pack's own list — torso/measure-waist-circ-decr,
+torso/measure-hips-circ-incr, torso/measure-bust-circ-incr, torso/measure-waisttohip-dist-decr and
+buttocks/buttocks-volume-incr — for the five women of the cast.
 
 Run by .github/workflows/cast.yml, headless:
 
