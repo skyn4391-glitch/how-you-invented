@@ -11,6 +11,13 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths-ignore:
+      - 'cast/build_cast.py'
+      - '.github/workflows/cast.yml'
+  workflow_run:
+    workflows: [cast]
+    branches: [main]
+    types: [completed]
 
 permissions:
   contents: write
@@ -21,6 +28,8 @@ jobs:
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -69,6 +78,8 @@ jobs:
         short: [high-heels, curtain]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
