@@ -17,7 +17,7 @@ import os
 import sys
 import time
 import pathlib
-from mathutils import Vector, Euler
+from mathutils import Vector, Euler, Quaternion
 
 # ---------- arguments
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
@@ -384,6 +384,24 @@ if H > 2.05 or H < 1.35:
     H = max(0.5, hi.z - lo.z)
     print('Mai bbox scaled', lo, hi, 'H', H)
 
+# bring the arms down from the MakeHuman rest A-pose to a confident standing pose
+if arm:
+    try:
+        bpy.context.view_layer.objects.active = arm
+        bpy.ops.object.mode_set(mode='POSE')
+        for side, angle in (('L', 0.85), ('R', -0.85)):
+            pb = arm.pose.bones.get('upperarm01.' + side) or arm.pose.bones.get('upperarm01' + side)
+            if pb is None:
+                continue
+            axis_arm = (arm.matrix_world.to_3x3().inverted() @ Vector((0, 1, 0))).normalized()
+            axis_local = (pb.bone.matrix_local.to_3x3().inverted() @ axis_arm).normalized()
+            pb.rotation_mode = 'QUATERNION'
+            pb.rotation_quaternion = Quaternion(axis_local, angle)
+        bpy.context.view_layer.update()
+        bpy.ops.object.mode_set(mode='OBJECT')
+    except Exception as e:
+        print('arm pose skipped', e)
+
 # outfit pieces, built in the character's current space (-Y forward) and parented to MaiRoot
 def bw(name):
     if arm and name in arm.data.bones:
@@ -398,24 +416,24 @@ def bone_lr(prefix, side):
 
 # build outfit pieces in world space and parent them to MaiRoot without moving them
 outfit = []
-hip_z = 0.52 * H; chest_z = 0.76 * H; waist_z = 0.60 * H
+hip_z = 0.52 * H; chest_z = 0.735 * H; waist_z = 0.60 * H
 # skirt: a short flared satin skirt with the LorrieEX mark
-sk_top, sk_bot = waist_z + 0.02 * H, waist_z - 0.24 * H
-skirt_r_top, skirt_r_bot = 0.105 * H, 0.165 * H
+sk_top, sk_bot = waist_z + 0.01 * H, waist_z - 0.21 * H
+skirt_r_top, skirt_r_bot = 0.088 * H, 0.125 * H
 sk = cone('MaiSkirt', skirt_r_bot, skirt_r_top, sk_top - sk_bot, (0, 0, (sk_top + sk_bot) / 2), M_BLACK, None, verts=36)
-sk.scale.y = 0.78
+sk.scale.y = 0.80
 parent_keep(sk, mai_root)
 outfit.append(sk)
-skirt_mark = text('MaiSkirtMark', 'LorrieEX', 0.030 * H, (0, -skirt_r_bot * 0.78 - 0.012, sk_bot + 0.055),
+skirt_mark = text('MaiSkirtMark', 'LorrieEX', 0.030 * H, (0, -skirt_r_bot * 0.80 - 0.012, sk_bot + 0.045),
                   M_SIGN, None)
 parent_keep(skirt_mark, mai_root)
 outfit.append(skirt_mark)
 # crop top
-top = cone('MaiTop', 0.088 * H, 0.114 * H, 0.19 * H, (0, 0, chest_z), M_PINK, None, verts=32)
-top.scale.y = 0.82
+top = cone('MaiTop', 0.080 * H, 0.096 * H, 0.145 * H, (0, 0, chest_z), M_PINK, None, verts=32)
+top.scale.y = 0.80
 parent_keep(top, mai_root)
 outfit.append(top)
-top_mark = text('MaiTopMark', 'LorrieEX', 0.026 * H, (0, -0.114 * H * 0.82 - 0.010, chest_z + 0.012),
+top_mark = text('MaiTopMark', 'LorrieEX', 0.026 * H, (0, -0.096 * H * 0.80 - 0.010, chest_z + 0.010),
                 M_SIGN, None)
 parent_keep(top_mark, mai_root)
 outfit.append(top_mark)
@@ -450,32 +468,29 @@ for o in new_objs:
             pass
 
 # ---------- simplified background people (all adults in feminine styling; the two blockers are dark silhouettes)
-def make_person(name, outfit_top, outfit_bottom, hair_mat, height=1.65, male=False, stockings=True):
+def make_person(name, outfit_top, outfit_bottom, hair_mat, height=1.58, male=False, stockings=True):
     root = empty(name, (0, 0, 0))
     h = height
-    # legs
-    for sx in (-0.085 * h, 0.085 * h):
+    for sx in (-0.072 * h, 0.072 * h):
         if male:
-            beam(name + 'Leg', (sx, 0.01, 0.03 * h), (sx * 0.9, 0, 0.50 * h), 0.055 * h, 0.072 * h, M_GREY_D, root)
+            beam(name + 'Leg', (sx, 0.01, 0.03 * h), (sx * 0.9, 0, 0.50 * h), 0.042 * h, 0.054 * h, M_GREY_D, root)
         else:
-            beam(name + 'Leg', (sx, 0.01, 0.03 * h), (sx * 0.9, 0, 0.52 * h), 0.035 * h, 0.058 * h,
+            beam(name + 'Leg', (sx, 0.01, 0.03 * h), (sx * 0.9, 0, 0.52 * h), 0.026 * h, 0.042 * h,
                  M_STOCK if stockings else M_SKIN, root)
-            box(name + 'Boot', (0.09 * h, 0.22 * h, 0.055 * h), (sx, -0.06 * h, 0.055 * h), M_BLACK, root)
-            cone(name + 'Heel', 0.010 * h, 0.014 * h, 0.085 * h, (sx, 0.02 * h, 0.045 * h), M_RED, root, verts=10)
+            box(name + 'Boot', (0.062 * h, 0.15 * h, 0.045 * h), (sx, -0.045 * h, 0.052 * h), M_BLACK, root)
+            cone(name + 'Heel', 0.007 * h, 0.010 * h, 0.060 * h, (sx, 0.015 * h, 0.034 * h), M_RED, root, verts=10)
     if male:
-        box(name + 'Torso', (0.42 * h, 0.26 * h, 0.56 * h), (0, 0, 0.78 * h), outfit_top, root)
+        box(name + 'Torso', (0.33 * h, 0.20 * h, 0.52 * h), (0, 0, 0.76 * h), outfit_top, root)
     else:
-        cone(name + 'Skirt', 0.17 * h, 0.11 * h, 0.30 * h, (0, 0, 0.49 * h), outfit_bottom, root, verts=24)
-        cone(name + 'Top', 0.10 * h, 0.13 * h, 0.20 * h, (0, 0, 0.71 * h), outfit_top, root, verts=24)
-        # arms down at sides
-        for sx in (-0.18 * h, 0.18 * h):
-            beam(name + 'Arm', (sx, 0, 0.52 * h), (sx * 1.06, 0, 0.78 * h), 0.032 * h, 0.045 * h, M_SKIN, root)
-    # head and hair
-    sphere(name + 'Head', (0.105 * h, 0.11 * h, 0.135 * h), (0, 0, 0.90 * h), M_SKIN, root)
+        cone(name + 'Skirt', 0.125 * h, 0.082 * h, 0.24 * h, (0, 0, 0.47 * h), outfit_bottom, root, verts=24)
+        cone(name + 'Top', 0.072 * h, 0.090 * h, 0.15 * h, (0, 0, 0.70 * h), outfit_top, root, verts=24)
+        for sx in (-0.135 * h, 0.135 * h):
+            beam(name + 'Arm', (sx, 0, 0.52 * h), (sx * 1.04, 0, 0.77 * h), 0.022 * h, 0.030 * h, M_SKIN, root)
+    sphere(name + 'Head', (0.072 * h, 0.075 * h, 0.092 * h), (0, 0, 0.91 * h), M_SKIN, root)
     if male:
-        sphere(name + 'Hair', (0.112 * h, 0.114 * h, 0.07 * h), (0, 0.02 * h, 0.97 * h), hair_mat, root)
+        sphere(name + 'Hair', (0.076 * h, 0.078 * h, 0.05 * h), (0, 0.01 * h, 0.98 * h), hair_mat, root)
     else:
-        sphere(name + 'Hair', (0.125 * h, 0.13 * h, 0.20 * h), (0, 0.06 * h, 0.86 * h), hair_mat, root)
+        sphere(name + 'Hair', (0.082 * h, 0.085 * h, 0.15 * h), (0, 0.035 * h, 0.88 * h), hair_mat, root)
     return root
 
 dancer_a = make_person('DancerA', M_PINK, M_BLACK, M_HAIR, 1.66, False)
@@ -604,7 +619,7 @@ def frame_setup(t):
         set_visible(man2, True); man2.location = (-1.4, 0.7, 0)
     elif t < 32.1:                      # 27.2: the bystander pushes him back
         u = ease((t - 27.2) / 4.9)
-        set_camera(lerp_vec((2.9, -3.5, 1.35), (1.6, -3.0, 1.25), u), (-0.1, 0.15, 1.15), 35, 2.4)
+        set_camera(lerp_vec((3.4, -4.5, 1.5), (2.4, -3.9, 1.4), u), (-0.1, 0.15, 1.12), 32, 2.6)
         dance(mai_root, t, (0, 0.65, 0), 0.025, 1.1)
         set_visible(man1, True); man1.location = (0.15 - 1.15 * max(0.0, (u - 0.42) / 0.58), 0.0, 0)
         man1.rotation_euler = (0, 0, 0)
