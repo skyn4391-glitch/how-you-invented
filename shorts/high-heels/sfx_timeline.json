@@ -1,0 +1,142 @@
+[
+ {
+  "t": 0.0,
+  "kind": "cloth_flop"
+ },
+ {
+  "t": 3.5,
+  "kind": "whoosh"
+ },
+ {
+  "t": 6.1,
+  "kind": "cloth_flop"
+ },
+ {
+  "t": 9.4,
+  "kind": "cloth_flop"
+ },
+ {
+  "t": 10.6,
+  "kind": "wood_knock"
+ },
+ {
+  "t": 11.6,
+  "kind": "wood_knock"
+ },
+ {
+  "t": 12.7,
+  "kind": "wood_knock"
+ },
+ {
+  "t": 13.7,
+  "kind": "rope_pull"
+ },
+ {
+  "t": 14.9,
+  "kind": "rope_pull"
+ },
+ {
+  "t": 15.8,
+  "kind": "whoosh"
+ },
+ {
+  "t": 16.7,
+  "kind": "rope_creak"
+ },
+ {
+  "t": 17.7,
+  "kind": "rope_creak"
+ },
+ {
+  "t": 18.6,
+  "kind": "whoosh"
+ },
+ {
+  "t": 19.7,
+  "kind": "wood_knock"
+ },
+ {
+  "t": 20.7,
+  "kind": "wood_knock"
+ },
+ {
+  "t": 21.8,
+  "kind": "whoosh"
+ },
+ {
+  "t": 23.0,
+  "kind": "whoosh"
+ },
+ {
+  "t": 24.0,
+  "kind": "cloth_flop"
+ },
+ {
+  "t": 25.0,
+  "kind": "cloth_flop"
+ },
+ {
+  "t": 26.1,
+  "kind": "whoosh"
+ },
+ {
+  "t": 28.5,
+  "kind": "whoosh"
+ },
+ {
+  "t": 29.5,
+  "kind": "rope_pull"
+ },
+ {
+  "t": 30.5,
+  "kind": "rope_creak"
+ },
+ {
+  "t": 31.6,
+  "kind": "whoosh"
+ },
+ {
+  "t": 32.8,
+  "kind": "whoosh"
+ },
+ {
+  "t": 34.0,
+  "kind": "cloth_flop"
+ },
+ {
+  "t": 37.1,
+  "kind": "metal_clank"
+ },
+ {
+  "t": 38.6,
+  "kind": "wood_knock"
+ },
+ {
+  "t": 40.1,
+  "kind": "metal_clank"
+ },
+ {
+  "t": 42.3,
+  "kind": "metal_clank"
+ },
+ {
+  "t": 43.2,
+  "kind": "metal_clank"
+ },
+ {
+  "t": 44.2,
+  "kind": "whoosh"
+ },
+ {
+  "t": 45.6,
+  "kind": "whoosh"
+ },
+ {
+  "t": 46.8,
+  "kind": "metal_clank"
+ },
+ {
+  "t": 49.3,
+  "kind": "cloth_flop"
+ }
+]
