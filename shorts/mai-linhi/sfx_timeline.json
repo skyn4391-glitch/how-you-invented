@@ -1,0 +1,58 @@
+[
+ {
+  "t": 0.0,
+  "kind": "whoosh"
+ },
+ {
+  "t": 7.2,
+  "kind": "cloth_flop"
+ },
+ {
+  "t": 11.8,
+  "kind": "whoosh"
+ },
+ {
+  "t": 15.2,
+  "kind": "metal_clank"
+ },
+ {
+  "t": 20.4,
+  "kind": "wood_knock"
+ },
+ {
+  "t": 24.2,
+  "kind": "whoosh"
+ },
+ {
+  "t": 27.2,
+  "kind": "metal_clank"
+ },
+ {
+  "t": 32.1,
+  "kind": "whoosh"
+ },
+ {
+  "t": 35.8,
+  "kind": "metal_clank"
+ },
+ {
+  "t": 40.4,
+  "kind": "whoosh"
+ },
+ {
+  "t": 46.4,
+  "kind": "whoosh"
+ },
+ {
+  "t": 49.2,
+  "kind": "wood_knock"
+ },
+ {
+  "t": 52.6,
+  "kind": "whoosh"
+ },
+ {
+  "t": 57.0,
+  "kind": "whoosh"
+ }
+]
