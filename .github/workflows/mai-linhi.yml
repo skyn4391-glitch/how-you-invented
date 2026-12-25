@@ -1,0 +1,218 @@
+name: Mai Linhi short
+
+# 60-second Blender-rendered Mai Linhi Short:
+#   prep   narration (free Piper demo voice), ASS captions, sound cues
+#   film   20 parallel Blender/Cycles shards of 90 frames each (1080x1920, 30 fps, 60 s)
+#   join   join shards, mix music/effects/narration with timeline_audio.py, burn captions, check, publish to release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'blender/mai_short.py'
+      - 'scripts/mai_prep.py'
+      - 'shorts/mai-linhi/script.json'
+      - 'shorts/mai-linhi/description.txt'
+      - 'shorts/mai-linhi/sounds.json'
+      - 'engine/assets/linh.glb'
+      - '.github/workflows/mai-linhi.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mai-linhi
+  cancel-in-progress: true
+
+jobs:
+  prep:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python -m pip install --quiet --upgrade pip
+          python -m pip install --quiet piper-tts numpy
+      - name: Lay the Mai Linhi read on the beats
+        run: python scripts/mai_prep.py shorts/mai-linhi/script.json read.wav captions.ass sfx_timeline.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mai-prep
+          path: |
+            read.wav
+            captions.ass
+            sfx_timeline.json
+
+  smoke:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-4.5.18-mpfb-2.0.18-system-assets
+          restore-keys: blender-4.5.18-
+      - name: Blender
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq libgl1 libxi6 libxrender1 libxkbcommon0 libsm6
+          BLD=blender-4.5.18-linux-x64
+          if [ ! -x "$HOME/blender/$BLD/blender" ]; then
+            mkdir -p "$HOME/blender" && cd "$HOME/blender"
+            curl -sSL --retry 3 -o blender.tar.xz "https://download.blender.org/release/Blender4.5/$BLD.tar.xz"
+            tar -xf blender.tar.xz && rm blender.tar.xz
+          fi
+          echo "BLENDER=$HOME/blender/$BLD/blender" >> "$GITHUB_ENV"
+      - name: Render two probe frames
+        run: |
+          set -euo pipefail
+          mkdir -p out/smoke
+          "$BLENDER" -b --python blender/mai_short.py -- --glb engine/assets/linh.glb --start 60 --end 61 --out out/smoke --res 35 --samples 8
+          "$BLENDER" -b --python blender/mai_short.py -- --glb engine/assets/linh.glb --start 1200 --end 1201 --out out/smoke --res 35 --samples 8
+          ls -l out/smoke
+      - name: Commit the probe stills
+        run: |
+          set -euo pipefail
+          cp -f out/smoke/frame_0060.png shorts/mai-linhi/probe-street.png
+          cp -f out/smoke/frame_1200.png shorts/mai-linhi/probe-studio.png
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f shorts/mai-linhi/probe-street.png shorts/mai-linhi/probe-studio.png
+          if git diff --cached --quiet; then echo 'probe unchanged'; exit 0; fi
+          git commit -m 'Mai Linhi probe stills (CI)'
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
+
+  film:
+    needs: smoke
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: 0, a: 0, b: 90}
+          - {n: 1, a: 90, b: 180}
+          - {n: 2, a: 180, b: 270}
+          - {n: 3, a: 270, b: 360}
+          - {n: 4, a: 360, b: 450}
+          - {n: 5, a: 450, b: 540}
+          - {n: 6, a: 540, b: 630}
+          - {n: 7, a: 630, b: 720}
+          - {n: 8, a: 720, b: 810}
+          - {n: 9, a: 810, b: 900}
+          - {n: 10, a: 900, b: 990}
+          - {n: 11, a: 990, b: 1080}
+          - {n: 12, a: 1080, b: 1170}
+          - {n: 13, a: 1170, b: 1260}
+          - {n: 14, a: 1260, b: 1350}
+          - {n: 15, a: 1350, b: 1440}
+          - {n: 16, a: 1440, b: 1530}
+          - {n: 17, a: 1530, b: 1620}
+          - {n: 18, a: 1620, b: 1710}
+          - {n: 19, a: 1710, b: 1800}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-4.5.18-mpfb-2.0.18-system-assets
+          restore-keys: blender-4.5.18-
+      - name: Blender
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libgl1 libxi6 libxrender1 libxkbcommon0 libsm6
+          BLD=blender-4.5.18-linux-x64
+          if [ ! -x "$HOME/blender/$BLD/blender" ]; then
+            mkdir -p "$HOME/blender" && cd "$HOME/blender"
+            curl -sSL --retry 3 -o blender.tar.xz "https://download.blender.org/release/Blender4.5/$BLD.tar.xz"
+            tar -xf blender.tar.xz && rm blender.tar.xz
+          fi
+          echo "BLENDER=$HOME/blender/$BLD/blender" >> "$GITHUB_ENV"
+          "$HOME/blender/$BLD/blender" --version | head -3
+      - name: Render Blender frames ${{ matrix.a }}-${{ matrix.b }}
+        run: |
+          set -euo pipefail
+          mkdir -p out/mai-${{ matrix.n }}
+          "$BLENDER" -b --python blender/mai_short.py -- \
+            --glb engine/assets/linh.glb --start ${{ matrix.a }} --end ${{ matrix.b }} \
+            --out out/mai-${{ matrix.n }} --res 100 --samples 12
+          ffmpeg -v error -y -framerate 30 -start_number ${{ matrix.a }} \
+            -i out/mai-${{ matrix.n }}/frame_%04d.png \
+            -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart \
+            out/shard-${{ matrix.n }}.mp4
+          ffprobe -v error -show_entries format=duration -of csv=p=0 out/shard-${{ matrix.n }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.n }}
+          path: out/shard-${{ matrix.n }}.mp4
+          if-no-files-found: error
+
+  join:
+    needs: [prep, film]
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: out
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: mai-prep
+          path: .
+      - name: Mix the soundtrack and burn the captions
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install --quiet numpy
+          cp -f shorts/high-heels/sounds.json shorts/mai-linhi/sounds.json
+          cp -f sfx_timeline.json shorts/mai-linhi/sfx_timeline.json
+          python scripts/timeline_audio.py shorts/mai-linhi --voice read.wav
+          : > list.txt
+          for i in $(seq 0 19); do echo "file 'out/shard-$i.mp4'" >> list.txt; done
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy out/silent.mp4
+          ffmpeg -v error -y -i out/silent.mp4 -i shorts/mai-linhi/out/timeline.wav \
+            -vf "ass=captions.ass" -map 0:v:0 -map 1:a:0 -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p \
+            -c:a aac -b:a 192k -ar 48000 -t 60 -movflags +faststart shorts/mai-linhi/mai-linhi.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_type,width,height -of default=nw=1 shorts/mai-linhi/mai-linhi.mp4
+          read w h < <(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 shorts/mai-linhi/mai-linhi.mp4 | tr ',' ' ')
+          test "$w" = 1080 && test "$h" = 1920
+          d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 shorts/mai-linhi/mai-linhi.mp4)
+          awk -v d="$d" 'BEGIN { exit !(d > 59.7 && d < 60.3) }'
+      - name: Poster and delivery
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ffmpeg -v error -y -ss 58.2 -i shorts/mai-linhi/mai-linhi.mp4 -frames:v 1 shorts/mai-linhi/poster.jpg
+          gh release view mai-linhi-v1 >/dev/null 2>&1 || gh release create mai-linhi-v1 --target "$GITHUB_SHA" --prerelease \
+            --title 'Mai Linhi: Touch in Public' \
+            --notes 'A 3D dramatisation for LorrieEX. Narration is the free demo voice. Blender / Cycles render.'
+          gh release upload mai-linhi-v1 shorts/mai-linhi/mai-linhi.mp4 --clobber
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f shorts/mai-linhi/mai-linhi.mp4 shorts/mai-linhi/poster.jpg shorts/mai-linhi/sfx_timeline.json
+          if git diff --cached --quiet; then echo 'no changes to commit'; exit 0; fi
+          git commit -m 'Mai Linhi Short: Blender render, narration, captions and effects'
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mai-linhi-mp4
+          path: shorts/mai-linhi/mai-linhi.mp4
