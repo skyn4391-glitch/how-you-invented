@@ -72,21 +72,24 @@ jobs:
             tar -xf blender.tar.xz && rm blender.tar.xz
           fi
           echo "BLENDER=$HOME/blender/$BLD/blender" >> "$GITHUB_ENV"
-      - name: Render two probe frames
+      - name: Render four probe frames
         run: |
           set -euo pipefail
           mkdir -p out/smoke
-          "$BLENDER" -b --python blender/mai_short.py -- --glb engine/assets/linh.glb --start 60 --end 61 --out out/smoke --res 35 --samples 8
-          "$BLENDER" -b --python blender/mai_short.py -- --glb engine/assets/linh.glb --start 1200 --end 1201 --out out/smoke --res 35 --samples 8
+          for f in 60 950 1200 1770; do
+            "$BLENDER" -b --python blender/mai_short.py -- --glb engine/assets/linh.glb --start "$f" --end "$((f + 1))" --out out/smoke --res 35 --samples 8
+          done
           ls -l out/smoke
       - name: Commit the probe stills
         run: |
           set -euo pipefail
           cp -f out/smoke/frame_0060.png shorts/mai-linhi/probe-street.png
+          cp -f out/smoke/frame_0950.png shorts/mai-linhi/probe-push.png
           cp -f out/smoke/frame_1200.png shorts/mai-linhi/probe-studio.png
+          cp -f out/smoke/frame_1770.png shorts/mai-linhi/probe-final.png
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f shorts/mai-linhi/probe-street.png shorts/mai-linhi/probe-studio.png
+          git add -f shorts/mai-linhi/probe-street.png shorts/mai-linhi/probe-push.png shorts/mai-linhi/probe-studio.png shorts/mai-linhi/probe-final.png
           if git diff --cached --quiet; then echo 'probe unchanged'; exit 0; fi
           git commit -m 'Mai Linhi probe stills (CI)'
           git pull --rebase --autostash origin main

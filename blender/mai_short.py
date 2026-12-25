@@ -398,7 +398,7 @@ def bone_lr(prefix, side):
 
 # build outfit pieces in world space and parent them to MaiRoot without moving them
 outfit = []
-hip_z = 0.52 * H; chest_z = 0.70 * H; waist_z = 0.60 * H
+hip_z = 0.52 * H; chest_z = 0.76 * H; waist_z = 0.60 * H
 # skirt: a short flared satin skirt with the LorrieEX mark
 sk_top, sk_bot = waist_z + 0.02 * H, waist_z - 0.24 * H
 skirt_r_top, skirt_r_bot = 0.105 * H, 0.165 * H
@@ -411,11 +411,11 @@ skirt_mark = text('MaiSkirtMark', 'LorrieEX', 0.030 * H, (0, -skirt_r_bot * 0.78
 parent_keep(skirt_mark, mai_root)
 outfit.append(skirt_mark)
 # crop top
-top = cone('MaiTop', 0.085 * H, 0.108 * H, 0.17 * H, (0, 0, chest_z), M_PINK, None, verts=32)
-top.scale.y = 0.78
+top = cone('MaiTop', 0.088 * H, 0.114 * H, 0.19 * H, (0, 0, chest_z), M_PINK, None, verts=32)
+top.scale.y = 0.82
 parent_keep(top, mai_root)
 outfit.append(top)
-top_mark = text('MaiTopMark', 'LorrieEX', 0.026 * H, (0, -0.108 * H * 0.78 - 0.010, chest_z + 0.012),
+top_mark = text('MaiTopMark', 'LorrieEX', 0.026 * H, (0, -0.114 * H * 0.82 - 0.010, chest_z + 0.012),
                 M_SIGN, None)
 parent_keep(top_mark, mai_root)
 outfit.append(top_mark)
@@ -425,21 +425,21 @@ for side in ('L', 'R'):
     ankle = bone_lr('foot', side) or Vector((hip.x, 0, 0.06 * H))
     top_p = Vector((hip.x, hip.y, hip_z + 0.01 * H))
     bot_p = Vector((ankle.x, ankle.y, 0.045 * H))
-    st = beam('MaiStocking' + side, bot_p, top_p, 0.030 * H, 0.050 * H, M_STOCK, None)
+    st = beam('MaiStocking' + side, bot_p, top_p, 0.028 * H, 0.047 * H, M_STOCK, None)
     parent_keep(st, mai_root); outfit.append(st)
     # boot shaft
-    sh = beam('MaiBootShaft' + side, Vector((bot_p.x, bot_p.y, 0.02 * H)), Vector((bot_p.x, bot_p.y, 0.25 * H)),
-              0.034 * H, 0.037 * H, M_BLACK, None)
+    sh = beam('MaiBootShaft' + side, Vector((bot_p.x, bot_p.y, 0.02 * H)), Vector((bot_p.x, bot_p.y, 0.21 * H)),
+              0.030 * H, 0.033 * H, M_BLACK, None)
     parent_keep(sh, mai_root); outfit.append(sh)
     # foot / toe box
-    foot = box('MaiBootFoot' + side, (0.085 * H, 0.23 * H, 0.055 * H), (bot_p.x, bot_p.y - 0.065 * H, 0.065 * H), M_BLACK, None)
+    foot = box('MaiBootFoot' + side, (0.072 * H, 0.165 * H, 0.050 * H), (bot_p.x, bot_p.y - 0.047 * H, 0.062 * H), M_BLACK, None)
     parent_keep(foot, mai_root); outfit.append(foot)
     # stiletto heel
-    heel = cone('MaiHeel' + side, 0.008 * H, 0.012 * H, 0.095 * H, (bot_p.x, bot_p.y + 0.02 * H, 0.0475 * H), M_RED,
+    heel = cone('MaiHeel' + side, 0.007 * H, 0.011 * H, 0.072 * H, (bot_p.x, bot_p.y + 0.016 * H, 0.036 * H), M_RED,
                 None, verts=12)
     parent_keep(heel, mai_root); outfit.append(heel)
     # red sole flash
-    sole = box('MaiSole' + side, (0.088 * H, 0.225 * H, 0.012 * H), (bot_p.x, bot_p.y - 0.065 * H, 0.032 * H), M_RED, None)
+    sole = box('MaiSole' + side, (0.074 * H, 0.162 * H, 0.011 * H), (bot_p.x, bot_p.y - 0.047 * H, 0.030 * H), M_RED, None)
     parent_keep(sole, mai_root); outfit.append(sole)
 # if the imported hair has a material, darken it slightly
 for o in new_objs:
