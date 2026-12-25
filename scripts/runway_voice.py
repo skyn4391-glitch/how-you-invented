@@ -36,7 +36,7 @@ def main():
     if not model.exists():
         subprocess.run([sys.executable, '-m', 'piper_tts.download_voices', VOICE, '--data-dir', str(data)], check=True)
     voice = PiperVoice.load(str(model))
-    config = SynthesisConfig(length_scale=1.0)
+    config = SynthesisConfig(length_scale=0.85)   # a faster native read, so most lines fit their beat without atempo
 
     track = np.zeros(int(LENGTH * SR), np.float32)
     with tempfile.TemporaryDirectory() as td:

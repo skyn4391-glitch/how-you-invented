@@ -17,6 +17,10 @@ on:
       - 'shorts/high-heels/look.js'
       - 'shorts/high-heels/sounds.json'
       - '.github/workflows/runway.yml'
+  workflow_run:
+    workflows: [cast]
+    branches: [main]
+    types: [completed]
 
 permissions:
   contents: write
@@ -27,6 +31,7 @@ concurrency:
 
 jobs:
   narration:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
@@ -47,6 +52,8 @@ jobs:
           path: read.wav
 
   film:
+    needs: narration
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 120
     strategy:
@@ -136,7 +143,7 @@ jobs:
         run: |
           set -euo pipefail
           ffmpeg -v info -i shorts/high-heels/high-heels.mp4 -vf 'scdet=threshold=7' -an -f null - 2> cuts.txt || true
-          echo "hard cuts: $(grep -c 'lavfi.scd.time' cuts.txt || true)"
+          echo "hard cuts: $(grep -c 'lavfi.scd.score' cuts.txt || true)"
           ffmpeg -v info -i shorts/high-heels/high-heels.mp4 -vf 'freezedetect=n=-55dB:d=1.5' -an -f null - 2> freeze.txt || true
           if grep -q 'freeze_start' freeze.txt; then grep 'freeze_start' freeze.txt; exit 1; fi
           ffmpeg -v error -y -ss 47.25 -i shorts/high-heels/high-heels.mp4 -frames:v 1 shorts/high-heels/poster.jpg

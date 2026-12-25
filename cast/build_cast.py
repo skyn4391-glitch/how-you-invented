@@ -134,7 +134,7 @@ CAST = [
     {
         "name": "lorrie",           # Korean, the channel's guide: late 20s, neat black bob
         "heritage": "Korean",
-        "macro": {"gender": 1.0, "age": 0.30, "muscle": 0.28, "weight": 0.26, "proportions": 0.40,
+        "macro": {"gender": 0.0, "age": 0.51, "muscle": 0.34, "weight": 0.43, "proportions": 0.68,
                   "height": 0.54, "cupsize": 0.58, "firmness": 0.62},
         "skin": "young_asian_female",
         "hair": "bob01",
@@ -154,7 +154,7 @@ CAST = [
     {
         "name": "rider",            # Chinese, the taller reenactment figure: ponytail, long-legged
         "heritage": "Chinese",
-        "macro": {"gender": 1.0, "age": 0.36, "muscle": 0.32, "weight": 0.32, "proportions": 0.36,
+        "macro": {"gender": 0.0, "age": 0.56, "muscle": 0.46, "weight": 0.47, "proportions": 0.76,
                   "height": 0.62, "cupsize": 0.62, "firmness": 0.58},
         "skin": "young_asian_female",
         "hair": "ponytail01",
@@ -172,7 +172,7 @@ CAST = [
     {
         "name": "court",            # Japanese, the courtly figure: long hair, a soft round face
         "heritage": "Japanese",
-        "macro": {"gender": 1.0, "age": 0.40, "muscle": 0.26, "weight": 0.30, "proportions": 0.34,
+        "macro": {"gender": 0.0, "age": 0.59, "muscle": 0.32, "weight": 0.49, "proportions": 0.61,
                   "height": 0.50, "cupsize": 0.64, "firmness": 0.55},
         "skin": "young_asian_female",
         "hair": "long01",
@@ -190,7 +190,7 @@ CAST = [
     {
         "name": "sana",             # Thai: warm skin, high cheekbones, a fuller mouth, long hair
         "heritage": "Thai",
-        "macro": {"gender": 1.0, "age": 0.30, "muscle": 0.30, "weight": 0.32, "proportions": 0.32,
+        "macro": {"gender": 0.0, "age": 0.53, "muscle": 0.39, "weight": 0.51, "proportions": 0.65,
                   "height": 0.48, "cupsize": 0.66, "firmness": 0.60},
         "skin": "young_asian_female",
         "hair": "long01",
@@ -208,7 +208,7 @@ CAST = [
     {
         "name": "linh",             # Vietnamese: petite and fine-boned, straight brows, long straight hair
         "heritage": "Vietnamese",
-        "macro": {"gender": 1.0, "age": 0.34, "muscle": 0.24, "weight": 0.24, "proportions": 0.38,
+        "macro": {"gender": 0.0, "age": 0.55, "muscle": 0.31, "weight": 0.41, "proportions": 0.70,
                   "height": 0.44, "cupsize": 0.56, "firmness": 0.66},
         "skin": "young_asian_female",
         "hair": "ponytail01",
@@ -301,6 +301,9 @@ def main():
 
         macro = TargetService.get_default_macro_info_dict()
         macro.update(who["macro"])
+        # MPFB 2.0.18 macrodetails/macro.json: female at 0, young adult at 0.5.
+        if macro['age'] < 0.5 or macro['gender'] != 0.0:
+            raise ValueError(f"Unexpected cast preset for {who['name']}")
         macro["race"] = {"asian": 1.0, "caucasian": 0.0, "african": 0.0}
         basemesh = HumanService.create_human(macro_detail_dict=macro, feet_on_ground=True)
         basemesh.name = basemesh.data.name = "body"
