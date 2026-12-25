@@ -1,0 +1,158 @@
+name: LorrieEX runway
+
+# The 50-second high-heels Short, rendered on GitHub's runners.
+#   narration  the demo narration laid on the beat clock (scripts/runway_voice.py)
+#   film       the picture in 15 parallel shards of 100 frames (engine/runway.js)
+#   join       the shards joined, the sound mixed on the timeline (scripts/timeline_audio.py: effects and narration,
+#              levelled to -14 LUFS), muxed, checked for frozen frames, and delivered to the high-heels-v1 release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'engine/runway*'
+      - 'scripts/runway_*.py'
+      - 'scripts/timeline_audio.py'
+      - 'shorts/high-heels/look.js'
+      - 'shorts/high-heels/sounds.json'
+      - '.github/workflows/runway.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: runway
+  cancel-in-progress: true
+
+jobs:
+  narration:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Piper and ffmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python -m pip install --quiet piper-tts numpy
+      - name: Lay the read on the beats
+        run: python scripts/runway_voice.py engine/runway.json read.wav
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runway-read
+          path: read.wav
+
+  film:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: 0, a: 0, b: 100}
+          - {n: 1, a: 100, b: 200}
+          - {n: 2, a: 200, b: 300}
+          - {n: 3, a: 300, b: 400}
+          - {n: 4, a: 400, b: 500}
+          - {n: 5, a: 500, b: 600}
+          - {n: 6, a: 600, b: 700}
+          - {n: 7, a: 700, b: 800}
+          - {n: 8, a: 800, b: 900}
+          - {n: 9, a: 900, b: 1000}
+          - {n: 10, a: 1000, b: 1100}
+          - {n: 11, a: 1100, b: 1200}
+          - {n: 12, a: 1200, b: 1300}
+          - {n: 13, a: 1300, b: 1400}
+          - {n: 14, a: 1400, b: 1500}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Tools
+        working-directory: engine
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          npm install --no-audit --no-fund
+          npx --no-install playwright-core install --with-deps chromium
+      - name: Render frames ${{ matrix.a }} to ${{ matrix.b }}
+        working-directory: engine
+        run: |
+          set -euo pipefail
+          mkdir -p ../out
+          printf 'export default %s;\n' "$(cat runway.json)" > runway-beats.js
+          node --check runway.js
+          node run.mjs runway.html film ../out/shard-${{ matrix.n }}.mp4 ${{ matrix.a }} ${{ matrix.b }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.n }}
+          path: out/shard-${{ matrix.n }}.mp4
+
+  join:
+    needs: [narration, film]
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: out
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: runway-read
+          path: .
+      - name: Sound cues, effects and narration on the timeline
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python -m pip install --quiet numpy
+          python scripts/runway_cues.py engine/runway.json shorts/high-heels/sfx_timeline.json
+          python scripts/timeline_audio.py shorts/high-heels --voice read.wav
+      - name: Join the shards and mux the sound
+        run: |
+          set -euo pipefail
+          : > list.txt
+          for i in $(seq 0 14); do echo "file 'out/shard-$i.mp4'" >> list.txt; done
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy out/silent.mp4
+          ffmpeg -v error -y -i out/silent.mp4 -i shorts/high-heels/out/timeline.wav \
+            -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -t 50 -movflags +faststart \
+            shorts/high-heels/high-heels.mp4
+          read w h < <(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 \
+            shorts/high-heels/high-heels.mp4 | tr ',' ' ')
+          test "$w" = 1080 && test "$h" = 1920
+          d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 shorts/high-heels/high-heels.mp4)
+          awk -v d="$d" 'BEGIN { exit !(d > 49.7 && d < 50.3) }'
+      - name: Check the cuts and frozen holds, then make the poster
+        run: |
+          set -euo pipefail
+          ffmpeg -v info -i shorts/high-heels/high-heels.mp4 -vf 'scdet=threshold=7' -an -f null - 2> cuts.txt || true
+          echo "hard cuts: $(grep -c 'lavfi.scd.time' cuts.txt || true)"
+          ffmpeg -v info -i shorts/high-heels/high-heels.mp4 -vf 'freezedetect=n=-55dB:d=1.5' -an -f null - 2> freeze.txt || true
+          if grep -q 'freeze_start' freeze.txt; then grep 'freeze_start' freeze.txt; exit 1; fi
+          ffmpeg -v error -y -ss 47.25 -i shorts/high-heels/high-heels.mp4 -frames:v 1 shorts/high-heels/poster.jpg
+      - name: Deliver to the release and the repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view high-heels-v1 >/dev/null 2>&1 || gh release create high-heels-v1 --target "$GITHUB_SHA" --prerelease \
+            --title 'How Lorrie Invented High Heels' \
+            --notes 'A fictional dramatisation for LorrieEX. The narration is the free demo voice, not the channel voice.'
+          gh release upload high-heels-v1 shorts/high-heels/high-heels.mp4 --clobber
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f shorts/high-heels/high-heels.mp4 shorts/high-heels/poster.jpg shorts/high-heels/sfx_timeline.json
+          if git diff --cached --quiet; then echo 'the film is unchanged'; exit 0; fi
+          git commit -m 'High heels Short: the runway story with narration and effects'
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
