@@ -149,7 +149,7 @@ jobs:
           mkdir -p out/mai-${{ matrix.n }}
           "$BLENDER" -b --python blender/mai_short.py -- \
             --glb engine/assets/linh.glb --start ${{ matrix.a }} --end ${{ matrix.b }} \
-            --out out/mai-${{ matrix.n }} --res 100 --samples 8
+            --out out/mai-${{ matrix.n }} --res 90 --samples 5
           ffmpeg -v error -y -framerate 30 -start_number ${{ matrix.a }} \
             -i out/mai-${{ matrix.n }}/frame_%04d.png \
             -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart \
@@ -191,7 +191,7 @@ jobs:
           for i in $(seq 0 19); do echo "file 'out/shard-$i.mp4'" >> list.txt; done
           ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy out/silent.mp4
           ffmpeg -v error -y -i out/silent.mp4 -i shorts/mai-linhi/out/timeline.wav \
-            -vf "ass=captions.ass" -map 0:v:0 -map 1:a:0 -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p \
+            -vf "scale=1080:1920,ass=captions.ass" -map 0:v:0 -map 1:a:0 -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p \
             -c:a aac -b:a 192k -ar 48000 -t 60 -movflags +faststart shorts/mai-linhi/mai-linhi.mp4
           ffprobe -v error -show_entries format=duration:stream=codec_type,width,height -of default=nw=1 shorts/mai-linhi/mai-linhi.mp4
           read w h < <(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 shorts/mai-linhi/mai-linhi.mp4 | tr ',' ' ')

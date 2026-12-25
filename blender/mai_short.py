@@ -416,24 +416,24 @@ def bone_lr(prefix, side):
 
 # build outfit pieces in world space and parent them to MaiRoot without moving them
 outfit = []
-hip_z = 0.52 * H; chest_z = 0.735 * H; waist_z = 0.60 * H
-# skirt: a short flared satin skirt with the LorrieEX mark
-sk_top, sk_bot = waist_z + 0.01 * H, waist_z - 0.21 * H
-skirt_r_top, skirt_r_bot = 0.088 * H, 0.125 * H
+hip_z = 0.52 * H; chest_z = 0.79 * H; waist_z = 0.60 * H
+# skirt: a short fitted satin skirt with the LorrieEX mark
+sk_top, sk_bot = waist_z + 0.01 * H, waist_z - 0.17 * H
+skirt_r_top, skirt_r_bot = 0.082 * H, 0.112 * H
 sk = cone('MaiSkirt', skirt_r_bot, skirt_r_top, sk_top - sk_bot, (0, 0, (sk_top + sk_bot) / 2), M_BLACK, None, verts=36)
 sk.scale.y = 0.80
 parent_keep(sk, mai_root)
 outfit.append(sk)
-skirt_mark = text('MaiSkirtMark', 'LorrieEX', 0.030 * H, (0, -skirt_r_bot * 0.80 - 0.012, sk_bot + 0.045),
+skirt_mark = text('MaiSkirtMark', 'LorrieEX', 0.028 * H, (0, -skirt_r_bot * 0.80 - 0.012, sk_bot + 0.040),
                   M_SIGN, None)
 parent_keep(skirt_mark, mai_root)
 outfit.append(skirt_mark)
 # crop top
-top = cone('MaiTop', 0.080 * H, 0.096 * H, 0.145 * H, (0, 0, chest_z), M_PINK, None, verts=32)
-top.scale.y = 0.80
+top = cone('MaiTop', 0.086 * H, 0.102 * H, 0.17 * H, (0, 0, chest_z), M_PINK, None, verts=32)
+top.scale.y = 0.82
 parent_keep(top, mai_root)
 outfit.append(top)
-top_mark = text('MaiTopMark', 'LorrieEX', 0.026 * H, (0, -0.096 * H * 0.80 - 0.010, chest_z + 0.010),
+top_mark = text('MaiTopMark', 'LorrieEX', 0.026 * H, (0, -0.102 * H * 0.82 - 0.010, chest_z + 0.014),
                 M_SIGN, None)
 parent_keep(top_mark, mai_root)
 outfit.append(top_mark)
@@ -443,21 +443,21 @@ for side in ('L', 'R'):
     ankle = bone_lr('foot', side) or Vector((hip.x, 0, 0.06 * H))
     top_p = Vector((hip.x, hip.y, hip_z + 0.01 * H))
     bot_p = Vector((ankle.x, ankle.y, 0.045 * H))
-    st = beam('MaiStocking' + side, bot_p, top_p, 0.028 * H, 0.047 * H, M_STOCK, None)
+    st = beam('MaiStocking' + side, bot_p, top_p, 0.026 * H, 0.038 * H, M_STOCK, None)
     parent_keep(st, mai_root); outfit.append(st)
     # boot shaft
-    sh = beam('MaiBootShaft' + side, Vector((bot_p.x, bot_p.y, 0.02 * H)), Vector((bot_p.x, bot_p.y, 0.21 * H)),
-              0.030 * H, 0.033 * H, M_BLACK, None)
+    sh = beam('MaiBootShaft' + side, Vector((bot_p.x, bot_p.y, 0.02 * H)), Vector((bot_p.x, bot_p.y, 0.19 * H)),
+              0.026 * H, 0.029 * H, M_BLACK, None)
     parent_keep(sh, mai_root); outfit.append(sh)
     # foot / toe box
-    foot = box('MaiBootFoot' + side, (0.072 * H, 0.165 * H, 0.050 * H), (bot_p.x, bot_p.y - 0.047 * H, 0.062 * H), M_BLACK, None)
+    foot = box('MaiBootFoot' + side, (0.062 * H, 0.135 * H, 0.042 * H), (bot_p.x, bot_p.y - 0.040 * H, 0.055 * H), M_BLACK, None)
     parent_keep(foot, mai_root); outfit.append(foot)
     # stiletto heel
-    heel = cone('MaiHeel' + side, 0.007 * H, 0.011 * H, 0.072 * H, (bot_p.x, bot_p.y + 0.016 * H, 0.036 * H), M_RED,
+    heel = cone('MaiHeel' + side, 0.006 * H, 0.009 * H, 0.060 * H, (bot_p.x, bot_p.y + 0.014 * H, 0.030 * H), M_RED,
                 None, verts=12)
     parent_keep(heel, mai_root); outfit.append(heel)
     # red sole flash
-    sole = box('MaiSole' + side, (0.074 * H, 0.162 * H, 0.011 * H), (bot_p.x, bot_p.y - 0.047 * H, 0.030 * H), M_RED, None)
+    sole = box('MaiSole' + side, (0.064 * H, 0.132 * H, 0.010 * H), (bot_p.x, bot_p.y - 0.040 * H, 0.027 * H), M_RED, None)
     parent_keep(sole, mai_root); outfit.append(sole)
 # if the imported hair has a material, darken it slightly
 for o in new_objs:
@@ -493,11 +493,11 @@ def make_person(name, outfit_top, outfit_bottom, hair_mat, height=1.58, male=Fal
         sphere(name + 'Hair', (0.082 * h, 0.085 * h, 0.15 * h), (0, 0.035 * h, 0.88 * h), hair_mat, root)
     return root
 
-dancer_a = make_person('DancerA', M_PINK, M_BLACK, M_HAIR, 1.66, False)
-dancer_b = make_person('DancerB', M_WHITE, M_RED, M_HAIR_BROWN, 1.63, False)
-bystander = make_person('Bystander', material('BysTop', '#F2C752', 0.5), M_DENIM, M_HAIR_BROWN, 1.64, False, stockings=False)
-man1 = make_person('Man1', M_GREY, M_GREY_D, material('ManHair1', '#34322F', 0.7), 1.78, True)
-man2 = make_person('Man2', M_GREY_D, M_GREY, material('ManHair2', '#4D4A45', 0.7), 1.74, True)
+dancer_a = make_person('DancerA', M_PINK, M_BLACK, M_HAIR, 1.60, False)
+dancer_b = make_person('DancerB', M_WHITE, M_RED, M_HAIR_BROWN, 1.58, False)
+bystander = make_person('Bystander', material('BysTop', '#F2C752', 0.5), M_DENIM, M_HAIR_BROWN, 1.60, False, stockings=False)
+man1 = make_person('Man1', M_GREY, M_GREY_D, material('ManHair1', '#34322F', 0.7), 1.72, True)
+man2 = make_person('Man2', M_GREY_D, M_GREY, material('ManHair2', '#4D4A45', 0.7), 1.69, True)
 actors = {'dancer_a': dancer_a, 'dancer_b': dancer_b, 'bystander': bystander, 'man1': man1, 'man2': man2}
 for root in actors.values():
     root['base_rz'] = 0.0
@@ -572,8 +572,8 @@ def frame_setup(t):
         u = ease(t / 4.0)
         set_camera(lerp_vec((5.6, -6.8, 4.5), (2.3, -4.3, 2.1), u), lerp_vec((0.0, 0.8, 1.15), (0.0, 0.4, 1.15), u), 32 + 6 * u, 3.2)
         dance(mai_root, t, (0, 0.25, 0), 0.10, 1.35)
-        set_actor(dancer_a, (0, 0, 0), 0); set_visible(dancer_a, True); dance(dancer_a, t, (-1.35, 0.55, 0), 0.08, 1.35, 1.0); set_visible(dancer_a, True)
-        set_actor(dancer_b, (0, 0, 0), 0); set_visible(dancer_b, True); dance(dancer_b, t, (1.35, 0.55, 0), 0.08, 1.35, 2.0); set_visible(dancer_b, True)
+        set_actor(dancer_a, (0, 0, 0), 0); set_visible(dancer_a, True); dance(dancer_a, t, (-1.15, 1.05, 0), 0.08, 1.35, 1.0); set_visible(dancer_a, True)
+        set_actor(dancer_b, (0, 0, 0), 0); set_visible(dancer_b, True); dance(dancer_b, t, (1.15, 1.05, 0), 0.08, 1.35, 2.0); set_visible(dancer_b, True)
     elif t < 5.5:                       # 4: macro on the tripod phone watermark
         u = ease((t - 4.0) / 1.5)
         set_camera(lerp_vec((-0.55, -2.55, 1.55), (-0.85, -2.15, 1.48), u), (-1.15, -1.05, 1.43), 85, 1.8)
@@ -586,7 +586,7 @@ def frame_setup(t):
         u = ease((t - 7.2) / 4.6)
         set_camera(lerp_vec((0.0, -4.1, 1.7), (-0.25, -3.4, 1.55), u), (0.0, 0.5, 1.25), 35, 2.6)
         dance(mai_root, t, (0, 0.25, 0), 0.11, 1.35)
-        for root, base, ph in [(dancer_a, (-1.35, 0.55, 0), 1.0), (dancer_b, (1.35, 0.55, 0), 2.0)]:
+        for root, base, ph in [(dancer_a, (-1.15, 1.05, 0), 1.0), (dancer_b, (1.15, 1.05, 0), 2.0)]:
             dance(root, t, base, 0.08, 1.35, ph); set_visible(root, True)
         # a couple of pedestrians far to the sides
     elif t < 15.2:                      # 11.8: the two men walk in
@@ -619,7 +619,7 @@ def frame_setup(t):
         set_visible(man2, True); man2.location = (-1.4, 0.7, 0)
     elif t < 32.1:                      # 27.2: the bystander pushes him back
         u = ease((t - 27.2) / 4.9)
-        set_camera(lerp_vec((3.4, -4.5, 1.5), (2.4, -3.9, 1.4), u), (-0.1, 0.15, 1.12), 32, 2.6)
+        set_camera(lerp_vec((4.0, -4.8, 1.6), (3.0, -4.2, 1.5), u), (-0.1, 0.15, 1.12), 30, 2.8)
         dance(mai_root, t, (0, 0.65, 0), 0.025, 1.1)
         set_visible(man1, True); man1.location = (0.15 - 1.15 * max(0.0, (u - 0.42) / 0.58), 0.0, 0)
         man1.rotation_euler = (0, 0, 0)
@@ -648,7 +648,7 @@ def frame_setup(t):
         set_visible(street_root, True); set_visible(studio_root, False)
         set_camera(lerp_vec((0.0, -0.6, 7.2), (0.5, -0.2, 6.4), u), (0, 0.7, 0.0), 30, 3.4)
         dance(mai_root, t, (0, 0.25, 0), 0.08, 1.2)
-        for root, base, ph in [(dancer_a, (-1.35, 0.55, 0), 1.0), (dancer_b, (1.35, 0.55, 0), 2.0)]:
+        for root, base, ph in [(dancer_a, (-1.15, 1.05, 0), 1.0), (dancer_b, (1.15, 1.05, 0), 2.0)]:
             dance(root, t, base, 0.06, 1.2, ph); set_visible(root, True)
         # layer is visible as a green safety lane
         for o in descendants(street_root):
