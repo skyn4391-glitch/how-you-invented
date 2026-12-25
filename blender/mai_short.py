@@ -416,24 +416,24 @@ def bone_lr(prefix, side):
 
 # build outfit pieces in world space and parent them to MaiRoot without moving them
 outfit = []
-hip_z = 0.52 * H; chest_z = 0.79 * H; waist_z = 0.60 * H
+hip_z = 0.52 * H; chest_z = 0.77 * H; waist_z = 0.60 * H
 # skirt: a short fitted satin skirt with the LorrieEX mark
-sk_top, sk_bot = waist_z + 0.01 * H, waist_z - 0.17 * H
-skirt_r_top, skirt_r_bot = 0.082 * H, 0.112 * H
+sk_top, sk_bot = waist_z + 0.01 * H, waist_z - 0.14 * H
+skirt_r_top, skirt_r_bot = 0.078 * H, 0.100 * H
 sk = cone('MaiSkirt', skirt_r_bot, skirt_r_top, sk_top - sk_bot, (0, 0, (sk_top + sk_bot) / 2), M_BLACK, None, verts=36)
 sk.scale.y = 0.80
 parent_keep(sk, mai_root)
 outfit.append(sk)
-skirt_mark = text('MaiSkirtMark', 'LorrieEX', 0.028 * H, (0, -skirt_r_bot * 0.80 - 0.012, sk_bot + 0.040),
+skirt_mark = text('MaiSkirtMark', 'LorrieEX', 0.026 * H, (0, -skirt_r_bot * 0.80 - 0.012, sk_bot + 0.034),
                   M_SIGN, None)
 parent_keep(skirt_mark, mai_root)
 outfit.append(skirt_mark)
 # crop top
-top = cone('MaiTop', 0.086 * H, 0.102 * H, 0.17 * H, (0, 0, chest_z), M_PINK, None, verts=32)
+top = cone('MaiTop', 0.078 * H, 0.091 * H, 0.13 * H, (0, 0, chest_z), M_PINK, None, verts=32)
 top.scale.y = 0.82
 parent_keep(top, mai_root)
 outfit.append(top)
-top_mark = text('MaiTopMark', 'LorrieEX', 0.026 * H, (0, -0.102 * H * 0.82 - 0.010, chest_z + 0.014),
+top_mark = text('MaiTopMark', 'LorrieEX', 0.024 * H, (0, -0.091 * H * 0.82 - 0.010, chest_z + 0.012),
                 M_SIGN, None)
 parent_keep(top_mark, mai_root)
 outfit.append(top_mark)
@@ -619,8 +619,8 @@ def frame_setup(t):
         set_visible(man2, True); man2.location = (-1.4, 0.7, 0)
     elif t < 32.1:                      # 27.2: the bystander pushes him back
         u = ease((t - 27.2) / 4.9)
-        set_camera(lerp_vec((4.0, -4.8, 1.6), (3.0, -4.2, 1.5), u), (-0.1, 0.15, 1.12), 30, 2.8)
-        dance(mai_root, t, (0, 0.65, 0), 0.025, 1.1)
+        set_camera(lerp_vec((4.0, -4.8, 1.6), (3.0, -4.2, 1.5), u), (-0.2, 0.35, 1.12), 30, 2.8)
+        dance(mai_root, t, (-1.1, 0.9, 0), 0.025, 1.1)
         set_visible(man1, True); man1.location = (0.15 - 1.15 * max(0.0, (u - 0.42) / 0.58), 0.0, 0)
         man1.rotation_euler = (0, 0, 0)
         set_visible(bystander, True)
