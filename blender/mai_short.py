@@ -66,9 +66,11 @@ def empty(name, loc=(0, 0, 0), parent=None):
     return e
 
 def parent_keep(obj, parent):
+    bpy.context.view_layer.update()
     mw = obj.matrix_world.copy()
     obj.parent = parent
     obj.matrix_world = mw
+    bpy.context.view_layer.update()
     return obj
 
 def box(name, dims, loc, mat, parent=None, rot=(0, 0, 0)):
@@ -371,7 +373,16 @@ mai_root.rotation_euler.z = theta
 bpy.context.view_layer.update()
 lo, hi = world_bbox([o for o in new_objs if o.type == 'MESH'])
 H = max(0.5, hi.z - lo.z)
-print('Mai bbox', lo, hi, 'H', H, 'theta', theta)
+print('Mai bbox raw', lo, hi, 'H', H, 'theta', theta)
+# the MPFB export arrives about 1.52x real size; bring Mai Linhi to her 1.62 m height so the camera targets,
+# the mannequins and the outfit measurements all agree
+if H > 2.05 or H < 1.35:
+    factor = 1.62 / H
+    mai_root.scale = (factor, factor, factor)
+    bpy.context.view_layer.update()
+    lo, hi = world_bbox([o for o in new_objs if o.type == 'MESH'])
+    H = max(0.5, hi.z - lo.z)
+    print('Mai bbox scaled', lo, hi, 'H', H)
 
 # outfit pieces, built in the character's current space (-Y forward) and parented to MaiRoot
 def bw(name):

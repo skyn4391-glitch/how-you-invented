@@ -146,7 +146,7 @@ jobs:
           mkdir -p out/mai-${{ matrix.n }}
           "$BLENDER" -b --python blender/mai_short.py -- \
             --glb engine/assets/linh.glb --start ${{ matrix.a }} --end ${{ matrix.b }} \
-            --out out/mai-${{ matrix.n }} --res 100 --samples 12
+            --out out/mai-${{ matrix.n }} --res 100 --samples 8
           ffmpeg -v error -y -framerate 30 -start_number ${{ matrix.a }} \
             -i out/mai-${{ matrix.n }}/frame_%04d.png \
             -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart \
